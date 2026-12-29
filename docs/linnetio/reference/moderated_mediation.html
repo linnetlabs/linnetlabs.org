@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moderated_mediation | linnetIO, Linnet Labs</title>
+<meta name="description" content="Estimate moderated indirect effects. Tests whether the indirect effect of x on y through m changes with a moderator w. It reports the conditional indirect…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/moderated_mediation.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/moderated_mediation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="moderated_mediation | linnetIO, Linnet Labs">
+<meta property="og:description" content="Estimate moderated indirect effects. Tests whether the indirect effect of x on y through m changes with a moderator w. It reports the conditional indirect…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">moderated_mediation()</p>
+<h1>Estimate moderated indirect effects</h1>
+
+<p>Tests whether the indirect effect of <code>x</code> on <code>y</code> through <code>m</code> changes with a
+moderator <code>w</code>.
+It reports the <strong>conditional indirect effect</strong> at low / mean / high values of
+<code>w</code> and, where the model has one, the <strong>index of moderated mediation</strong>
+(Hayes 2015): the amount the indirect effect changes per one-unit change in
+<code>w</code>. Every confidence interval is a bootstrap on the relevant product of
+coefficients because these products are generally not normally distributed.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">moderated_mediation</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">m</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">w</span>,</span>
+<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"both"</span><span class="op">)</span>,</span>
+<span>  covariates <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  probe <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">5000L</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"percentile"</span>, <span class="st">"bca"</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">y</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>x, m, outcome</dt>
+<dd>
+<p>The predictor, mediator, and outcome columns (bare or string).</p>
+</dd>
+<dt>w</dt>
+<dd>
+<p>The moderator column (bare or string).</p>
+</dd>
+<dt>model</dt>
+<dd>
+<p>Which path <code>w</code> moderates: <code>"a"</code>, <code>"b"</code>, or <code>"both"</code>.</p>
+</dd>
+<dt>covariates</dt>
+<dd>
+<p>Optional covariate columns (tidyselect or character), added
+to both models. They can hold numbers or groups.</p>
+</dd>
+<dt>probe</dt>
+<dd>
+<p>Values of <code>w</code> to report the conditional indirect effect at.
+Default: mean and mean +/- 1 SD.</p>
+</dd>
+<dt>n_boot</dt>
+<dd>
+<p>Bootstrap resamples (default 5000).</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level (default 0.95).</p>
+</dd>
+<dt>ci_type</dt>
+<dd>
+<p><code>"percentile"</code> (default) or <code>"bca"</code>.</p>
+</dd>
+<dt>seed</dt>
+<dd>
+<p>Optional integer seed (recorded, and used to couple the resamples).</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Listwise-drop incomplete rows (default TRUE) so every model and
+resample uses identical rows.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>y</dt>
+<dd>
+<p>Deprecated alias for <code>outcome</code>; kept working for now.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_modmed</code> object.
+</p>
+<h2 id="details">Details</h2>
+<p>Which path the moderator acts on (Hayes's model numbers in brackets):
+</p>
+<ul><li> <p><code>"a"</code> - <code>w</code> moderates the <code>x -&gt; m</code> path (model 7); index = a3 * b.
+</p>
+</li>
+<li> <p><code>"b"</code> - <code>w</code> moderates the <code>m -&gt; y</code> path (model 14); index = a * b3.
+</p>
+</li>
+<li> <p><code>"both"</code> - <code>w</code> moderates both paths (model 58); there is no single
+linear index, so the headline test is whether the indirect effect differs
+between high and low <code>w</code>.
+</p>
+</li>
+</ul><h2 id="references">References</h2>
+<p>Preacher, Rucker &amp; Hayes (2007); Hayes (2015).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span>; <span class="va">d</span><span class="op">$</span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">m</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">m</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>  <span class="co"># w moderates b-path</span></span>
+<span><span class="fu">moderated_mediation</span><span class="op">(</span><span class="va">d</span>, x <span class="op">=</span> <span class="va">x</span>, m <span class="op">=</span> <span class="va">m</span>, outcome <span class="op">=</span> <span class="va">y</span>, w <span class="op">=</span> <span class="va">w</span>, model <span class="op">=</span> <span class="st">"b"</span>,</span>
+<span>                    n_boot <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Moderated mediation: x indirect effect by w ─────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Model: x -&gt; m -&gt; y   (w moderates the m -&gt; y (b) path)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Moderation of the indirect effect: supported by the estimated interval</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   index of moderated mediation = 0.184   95% CI [0.113, 0.255]  (excludes 0)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Conditional indirect effect of x through m:</span></span>
+<span><span class="co">#&gt;     -1 SD (low)   -0.005   [-0.083, 0.071]</span></span>
+<span><span class="co">#&gt;     Mean          0.188   [0.105, 0.271]  *</span></span>
+<span><span class="co">#&gt;     +1 SD (high)  0.380   [0.242, 0.520]  *</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   * = CI excludes 0. CIs are percentile bootstraps (500 resamples, seed 1).</span></span>
+<span><span class="co">#&gt;   Moderated mediation assumes the causal order (X-&gt;M-&gt;Y) comes from design, not this data.</span></span>
+<span><span class="co">#&gt; Cite:  Hayes (2015); Preacher, Rucker &amp; Hayes (2007). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

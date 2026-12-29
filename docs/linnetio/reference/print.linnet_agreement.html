@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>print | linnetIO, Linnet Labs</title>
+<meta name="description" content="Print a linnet_agreement verdict. Leads with the answer to the question the analyst actually has - &quot;can I aggregate these ratings to the team level?&quot; - in…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/print.linnet_agreement.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/print.linnet_agreement.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="print | linnetIO, Linnet Labs">
+<meta property="og:description" content="Print a linnet_agreement verdict. Leads with the answer to the question the analyst actually has - &quot;can I aggregate these ratings to the team level?&quot; - in…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">print(&lt;linnet_agreement&gt;)</p>
+<h1>Print a linnet_agreement verdict</h1>
+
+<p>Leads with the answer to the question the analyst actually has - "can I
+aggregate these ratings to the team level?" - in plain English, before any
+number, then the supporting statistics with one-line meanings and the
+citation. A binary YES/NO is shown only when both legs (within-team agreement
+AND the ICC reliability of team means) were computed.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co">## S3 method for class 'linnet_agreement'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>x</dt>
+<dd>
+<p>A <code>linnet_agreement</code>.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p><code>x</code>, invisibly.
+</p>
+
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

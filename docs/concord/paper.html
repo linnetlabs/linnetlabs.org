@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concord: Cross-file contradiction detection and leak guarding for code and documentation | Concord, Linnet Labs</title>
+<meta name="description" content="Large repositories mix prose and code: pricing pages, onboarding guides and security policies alongside the configuration files, string literals and…">
+<link rel="canonical" href="https://linnetlabs.org/concord/paper.html">
+<meta property="og:url" content="https://linnetlabs.org/concord/paper.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Concord: Cross-file contradiction detection and leak guarding for code and documentation | Concord, Linnet Labs">
+<meta property="og:description" content="Large repositories mix prose and code: pricing pages, onboarding guides and security policies alongside the configuration files, string literals and…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/" aria-current="true">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Concord: contents</summary><nav aria-label="Concord"><ul><li><a href="../concord/">Overview</a></li><li><a href="../concord/examples.html">Concord in 30 seconds</a></li><li><a href="../concord/skill.html">Commands for agents</a></li><li><a href="../concord/benchmarks.html">Benchmarks</a></li><li><a href="../concord/paper.html" aria-current="page">Paper</a><ul><li><a href="#summary">Summary</a></li><li><a href="#statement-of-need">Statement of need</a></li><li><a href="#functionality-and-design">Functionality and design</a></li><li><a href="#acknowledgements">Acknowledgements</a></li><li><a href="#references">References</a></li></ul></li><li><a href="https://github.com/linnetlabs/concord">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Concord: Cross-file contradiction detection and leak guarding for code and documentation</h1>
+<h2 id="summary">Summary</h2>
+<p>Large repositories mix prose and code: pricing pages, onboarding guides and security policies alongside the configuration files, string literals and constants that drive the product. As these evolve independently, hard facts drift apart. A price is quoted one way on a pricing page and another in an FAQ; an anonymity floor reads <code>MIN_RESPONDENTS = 8</code> in a Python module but <code>"min_n": 5</code> in a config file. Such contradictions are easy to ship and hard to find by hand.</p>
+<p><code>Concord</code> (installed as <code>concord-ai</code>) is an open-source Python tool that keeps a repository telling one story. It offers three composable capabilities: (1) a <strong>typed-value contradiction radar</strong> that surfaces semantically similar passages carrying disjoint hard values of the same kind (prices, thresholds, durations, and named code or config constants) across both prose and source; (2) a <strong>deterministic leak guard</strong> that fails continuous integration if a banned term (an internal codename, a retired product name) reaches a file marked public; and (3) <strong>semantic retrieval</strong> that answers a plain-language question with the relevant passages, each cited to <code>file:line</code>.</p>
+<p>To work across file types, Concord extracts the meaningful units from each through a modular per-extension registry (visible text from HTML, skipping <code>&lt;script&gt;</code> and <code>&lt;style&gt;</code>; comments, string literals and named constants from code and configuration; paragraphs from documentation), so supporting a new language is a single function. The index is built incrementally: <code>concord update</code> re-embeds only the files a <code>git diff</code> reports as changed (with a content-hash fallback when there is no git), and <code>concord init</code> scaffolds the index and a private ruleset and adds both to <code>.gitignore</code>, so neither is ever committed. Everything runs on-device using local sentence embeddings via <code>sentiment.ai</code> <span class="citation" data-cites="sentimentai">(Wiseman 2026)</span>; an optional language-model pass can adjudicate flagged contradictions, but the core pipeline is deterministic and free to run.</p>
+<h2 id="statement-of-need">Statement of need</h2>
+<p><strong>Contradictions hide across files, and across file types.</strong> A <code>grep</code> for <code>$49</code> will not find a conflicting <code>$39</code> elsewhere, and no reviewer remembers every place a value is stated, still less that a threshold in a Python module disagrees with a JSON config. Concord’s radar pairs passages by embedding similarity and shared subject words, then flags those carrying same-type but disjoint typed values (prices, thresholds, durations, percentages, and numeric config constants). It detects same-type values in similar contexts rather than verifying that two occurrences name the identical constant, so it is a candidate generator, not a verdict. On a small synthetic corpus (five documents, twelve labelled conflict pairs), at the production similarity threshold (0.88) it recovers 8 of 12 conflicts (recall 0.67) at precision 0.50; relaxing the threshold to 0.60, appropriate for so small a corpus, recovers all twelve at precision 0.17. The design favours recall: a missed inconsistency is expensive, a false candidate costs one dismissal, and an optional language-model pass adjudicates the candidates by reading full context.</p>
+<p><strong>Auditing a repository with a language model is token-expensive.</strong> Feeding a whole repository into context to answer one question scales poorly; Concord instead retrieves a fixed number of citable passages, ordered by embedding similarity. By construction this bounds the read cost: reading the top ten passages costs a few hundred tokens regardless of corpus size (150 to 307 tokens across four repositories from 17K to 2.08M corpus tokens, Figure 1), while reading the whole corpus would grow with it. The figure characterises the read budget, not retrieval quality; quality is measured separately on the labelled corpus above. Neighbouring tools solve different problems: prose linters such as <code>Vale</code> <span class="citation" data-cites="vale">(Kato 2024)</span> enforce per-sentence rules but do not reason across files about whether two passages agree; retrieval frameworks such as <code>LlamaIndex</code> <span class="citation" data-cites="llamaindex">(Liu 2022)</span> provide general document search but are not oriented toward consistency auditing, <code>file:line</code> citation, or deterministic leak prevention in CI; and knowledge-graph tools such as Graphify <span class="citation" data-cites="graphify">(<span class="nocase">safishamsi</span> 2026)</span> map how concepts relate, returning concept nodes and file pointers rather than the conflicting text. The two surface different things: on one query over a large private repository (<em>“find contradictory pricing information”</em>), Graphify returned a concept map of 46 nodes and file pointers, while Concord returns the verbatim passages cited to <code>file:line</code>.</p>
+<figure class="figure"><a href="fig_scaling.webp"><img src="fig_scaling.webp" width="1371" height="743" alt="Per-query read cost is bounded by the fixed read depth: reading the top ten passages costs 150 to 307 tokens across four repositories spanning 17K to 2.08M corpus tokens (left, log-log), while reading the whole corpus would grow with size (right). This characterises the read budget, not retrieval quality. The largest repository is a proprietary production codebase (about 103K passages); token counts use a chars/4 proxy." loading="lazy"></a><figcaption>Per-query read cost is bounded by the fixed read depth: reading the top ten passages costs 150 to 307 tokens across four repositories spanning 17K to 2.08M corpus tokens (left, log-log), while reading the whole corpus would grow with size (right). This characterises the read budget, not retrieval quality. The largest repository is a proprietary production codebase (about 103K passages); token counts use a chars/4 proxy.</figcaption></figure><p>Concord is aimed at technical writers and developers maintaining product, policy and configuration that must stay consistent, and at LLM-agent workflows that need grounded, citable context from a repository without ingesting it whole.</p>
+<h2 id="functionality-and-design">Functionality and design</h2>
+<p>Files become citable, line-numbered passages in two ways. For the semantic index, structure-aware extraction keeps the contradiction-worthy content and discards syntax; for the leak guard, the raw text is scanned, because a codename can hide in an attribute or a minified string that extraction would strip. Passages are embedded into a NumPy matrix under a gitignored <code>.concord/</code> directory; search is exact cosine nearest-neighbour, with multiple query phrasings max-merged and a maximal-marginal-relevance re-ranker <span class="citation" data-cites="carbonell1998">(Carbonell and Goldstein 1998)</span> suppressing near-duplicates. The contradiction detector compares only value-bearing passages, so its cost is quadratic in that subset, not the whole corpus.</p>
+<p>The leak guard is separate and dependency-light: no machine-learning packages, exact string matching over a user-supplied term list, run on every commit. Protected terms live in a gitignored ruleset, so the sensitive list never enters version control; only a generic example ships with the package. <code>concord types</code> reports exactly which file types are indexed. The software includes a test suite, continuous integration, documentation, a reproducible benchmark with a public synthetic corpus, and an MIT licence.</p>
+<h2 id="acknowledgements">Acknowledgements</h2>
+<p>Concord is developed by Linnet Labs. Its semantic features build on the <code>sentiment.ai</code> embedding package.</p>
+<h2 class="unnumbered" id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-carbonell1998" class="csl-entry" role="listitem">
+Carbonell, Jaime, and Jade Goldstein. 1998. <span>“The Use of <span>MMR</span>, Diversity-Based Reranking for Reordering Documents and Producing Summaries.”</span> <em>Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval</em>, 335–36. <a href="https://doi.org/10.1145/290941.291025">https://doi.org/10.1145/290941.291025</a>.
+</div>
+<div id="ref-vale" class="csl-entry" role="listitem">
+Kato, Joseph. 2024. <em><span>Vale</span>: A Syntax-Aware Linter for Prose</em>. <a href="https://vale.sh" class="uri">Https://vale.sh</a>.
+</div>
+<div id="ref-llamaindex" class="csl-entry" role="listitem">
+Liu, Jerry. 2022. <em><span>LlamaIndex</span>: A Data Framework for <span>LLM</span> Applications</em>. <a href="https://github.com/run-llama/llama_index" class="uri">Https://github.com/run-llama/llama_index</a>.
+</div>
+<div id="ref-graphify" class="csl-entry" role="listitem">
+<span class="nocase">safishamsi</span>. 2026. <em><span>Graphify</span>: Queryable Knowledge Graphs from Code and Documents for <span>AI</span> Coding Assistants</em>. <a href="https://github.com/safishamsi/graphify" class="uri">Https://github.com/safishamsi/graphify</a>.
+</div>
+<div id="ref-sentimentai" class="csl-entry" role="listitem">
+Wiseman, Ben. 2026. <em><span class="nocase">sentiment.ai</span>: On-Device Sentence Embeddings for Text Analysis</em>. Python package, <a href="https://pypi.org/project/sentimentai-py/" class="uri">https://pypi.org/project/sentimentai-py/</a>.
+</div>
+</div>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

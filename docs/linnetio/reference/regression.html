@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>regression | linnetIO, Linnet Labs</title>
+<meta name="description" content="Fit a linear regression model. Fits a linear model with one or more predictors, numeric or categorical. When covariates are given, the model is built in…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/regression.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/regression.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="regression | linnetIO, Linnet Labs">
+<meta property="og:description" content="Fit a linear regression model. Fits a linear model with one or more predictors, numeric or categorical. When covariates are given, the model is built in…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">regression()</p>
+<h1>Fit a linear regression model</h1>
+
+<p>Fits a linear model with one or more predictors, numeric or categorical. When
+<code>covariates</code> are given, the model is built in two steps, covariates first and
+<code>x</code> second, and <code>$steps</code> reports how much R-squared rises when <code>x</code> enters. Use
+<code>blocks</code> for more than two steps.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">regression</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  covariates <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">y</span>,</span>
+<span>  blocks <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>Outcome column.</p>
+</dd>
+<dt>x</dt>
+<dd>
+<p>One or more focal predictor columns.</p>
+</dd>
+<dt>covariates</dt>
+<dd>
+<p>Optional control columns, entered before <code>x</code>.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level for coefficient intervals.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop incomplete rows before fitting.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>y</dt>
+<dd>
+<p>Deprecated alias for <code>outcome</code>; kept working for now.</p>
+</dd>
+<dt>blocks</dt>
+<dd>
+<p>Optional list of character vectors for hierarchical regression,
+one per step, used instead of <code>x</code> and <code>covariates</code>. For example,
+<code>list(c("age", "tenure"), "support", "workload")</code>.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_regression</code> object.
+</p>
+<h2 id="details">Details</h2>
+<p><code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> returns the final model's coefficients with standardized betas,
+semi-partial correlations, and variance inflation factors. <code>term</code> is R's own
+name for each coefficient and <code>label</code> a readable one. Categorical predictors
+are dummy-coded against their first level.
+</p>
+<h2 id="references">References</h2>
+<p>Cohen, Cohen, West &amp; Aiken (2003).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">regression</span><span class="op">(</span><span class="va">mtcars</span>, outcome <span class="op">=</span> <span class="va">mpg</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">hp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Linear regression</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   mpg ~ wt + hp</span></span>
+<span><span class="co">#&gt;   R-squared = 0.827, adjusted R-squared = 0.815, model p = 9.11e-12</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     (Intercept)  b =    37.23  p &lt; .001 </span></span>
+<span><span class="co">#&gt;     wt           b =    -3.88  p &lt; .001   beta = -0.63</span></span>
+<span><span class="co">#&gt;     hp           b =    -0.03  p = .001   beta = -0.36</span></span>
+<span><span class="co"># does horsepower add anything beyond weight?</span></span>
+<span><span class="fu">regression</span><span class="op">(</span><span class="va">mtcars</span>, outcome <span class="op">=</span> <span class="va">mpg</span>, x <span class="op">=</span> <span class="va">hp</span>, covariates <span class="op">=</span> <span class="va">wt</span><span class="op">)</span><span class="op">$</span><span class="va">steps</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 9</span></span>
+<span><span class="co">#&gt;    step added r.squared adj.r.squared delta.r.squared f.change   df1   df2</span></span>
+<span><span class="co">#&gt;   &lt;int&gt; &lt;chr&gt;     &lt;dbl&gt;         &lt;dbl&gt;           &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1     1 wt        0.753         0.745          0.753      91.4     1    30</span></span>
+<span><span class="co">#&gt; 2     2 hp        0.827         0.815          0.0740     12.4     1    29</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: p.value &lt;dbl&gt;</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

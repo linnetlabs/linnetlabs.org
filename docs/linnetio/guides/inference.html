@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effects, intervals, and resampling | linnetIO, Linnet Labs</title>
+<meta name="description" content="A report should let readers see the size and direction of an effect, how uncertain the estimate is, and what assumptions make the analysis credible.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/guides/inference.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/guides/inference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Effects, intervals, and resampling | linnetIO, Linnet Labs">
+<meta property="og:description" content="A report should let readers see the size and direction of an effect, how uncertain the estimate is, and what assumptions make the analysis credible.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html" aria-current="page">Effects, intervals, and resampling</a><ul><li><a href="#make-the-contrast-explicit">Make the contrast explicit</a></li><li><a href="#ask-a-different-question-with-a-permutation-test">Ask a different question with a permutation test</a></li><li><a href="#put-an-interval-around-a-statistic">Put an interval around a statistic</a></li><li><a href="#what-to-include-in-a-methods-section">What to include in a methods section</a></li></ul></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Effects, intervals, and resampling</h1>
+
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span></code></pre></div>
+<p>A report should let readers see the size and direction of an effect, how uncertain the estimate is, and what assumptions make the analysis credible. These examples use small <strong>synthetic</strong> datasets to keep the calculations visible. They are demonstrations of methods, not substantive findings.</p>
+<h2 id="make-the-contrast-explicit">Make the contrast explicit</h2>
+<p><code><a href="../../linnetio/reference/compare_groups.html">compare_groups()</a></code> reports Cohen’s <em>d</em> and Hedges’ <em>g</em> with confidence intervals. Set <code>ref</code> so the sign has an unambiguous meaning. In this example, a positive estimate means that the training group scored higher than control.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">81</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"training"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
+<span>  score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">50</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">55</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/compare_groups.html">compare_groups</a></span><span class="op">(</span><span class="va">dat</span>, outcome <span class="op">=</span> <span class="va">score</span>, group <span class="op">=</span> <span class="va">condition</span>,</span>
+<span>                      ref <span class="op">=</span> <span class="st">"control"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Group comparison ─────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Hedges g = 0.50 (small)</span></span>
+<span><span class="co">#&gt;   Observed mean: training &gt; control</span></span>
+<span><span class="co">#&gt;   95% CI [-0.33, 1.33]   (includes zero)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's d   0.51  [-0.35, 1.37]</span></span>
+<span><span class="co">#&gt;   Welch Two Sample t-test: t = 1.26, p = 0.222</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Effect-size categories are descriptive conventions. Report the estimate and interval.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Hedges (1981). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
+<span><span class="co">#&gt;   term     estimate conf.low conf.high interpretation contrast          </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;             </span></span>
+<span><span class="co">#&gt; 1 Cohen d     0.514   -0.347      1.37 medium         training - control</span></span>
+<span><span class="co">#&gt; 2 Hedges g    0.496   -0.334      1.33 small          training - control</span></span></code></pre></div>
+<p>The standardized difference is on a standard-deviation scale. Give the raw group means and units alongside it: a standardized effect alone cannot tell a reader whether the difference matters in practice. An interval shows a range of values compatible with this model and sample; it is not a probability that the fixed population effect lies in that particular interval.</p>
+<h2 id="ask-a-different-question-with-a-permutation-test">Ask a different question with a permutation test</h2>
+<p>A permutation test asks how unusual the observed mean difference would be if group labels were exchangeable under the null. For 12 people split 6 and 6, <code><a href="../../linnetio/reference/perm_test.html">perm_test()</a></code> can enumerate all 924 distinct allocations. This does not remove the need for a sound design: exchangeability can fail with clustering, matching, time trends, or confounding.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"training"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">permuted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/perm_test.html">perm_test</a></span><span class="op">(</span><span class="va">small</span>, outcome <span class="op">=</span> <span class="va">outcome</span>, group <span class="op">=</span> <span class="va">group</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">permuted</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Permutation test (mean_diff) ────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Permutation result: p-value at or above 0.05</span></span>
+<span><span class="co">#&gt;   Observed statistic exceeds 89.4% of 924 (all) shuffles.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Observed diff   -1.500   (control minus training)</span></span>
+<span><span class="co">#&gt;   Permutation p     0.1061  (two.sided; exact)</span></span>
+<span><span class="co">#&gt;   The p-value estimates the proportion of permutations with a statistic</span></span>
+<span><span class="co">#&gt;   at least as extreme as the observed statistic.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Notes:</span></span>
+<span><span class="co">#&gt;   • small data — enumerated all 924 shuffles exactly (no Monte-Carlo).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   seed 2040027267 — reuse it to reproduce. tidy(x) / glance(x) for tibbles.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  run linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="va">permuted</span><span class="op">$</span><span class="va">exact</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>For larger samples the function uses Monte Carlo shuffles. Set <code>seed</code> and report <code>R</code> so someone else can reproduce the reported p-value. More shuffles reduce Monte Carlo noise; they do not fix a poor design.</p>
+<h2 id="put-an-interval-around-a-statistic">Put an interval around a statistic</h2>
+<p><code><a href="../../linnetio/reference/bootstrap.html">bootstrap()</a></code> resamples observations with replacement. Here we estimate the mean of one variable and request a percentile interval. The example uses 499 replicates to build quickly; use substantially more replicates for a stable interval in a final analysis.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">boot_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/bootstrap.html">bootstrap</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">dat</span><span class="op">$</span><span class="va">score</span>, statistic <span class="op">=</span> <span class="st">"mean"</span>,</span>
+<span>                      R <span class="op">=</span> <span class="fl">499</span>, type <span class="op">=</span> <span class="st">"percentile"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">boot_fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Bootstrap CI (mean, 95%) ────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Estimate   50.707   (bias -0.0532)</span></span>
+<span><span class="co">#&gt;   percentile  [48.066, 53.128]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   seed 2026 — reuse it to reproduce. tidy(x) / glance(x) for tibbles.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  run linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu"><a href="../../linnetio/reference/bootstrap.html">boot_ci</a></span><span class="op">(</span><span class="va">boot_fit</span>, type <span class="op">=</span> <span class="st">"percentile"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  conf_low conf_high </span></span>
+<span><span class="co">#&gt;  48.06561  53.12766</span></span></code></pre></div>
+<p>Ordinary row bootstrap sampling assumes the rows are independent and representative of the target population. For paired observations or clustered teams, resample at the appropriate unit instead of treating every row as independent. Inspect the data and missingness before choosing a resampling scheme.</p>
+<h2 id="what-to-include-in-a-methods-section">What to include in a methods section</h2>
+<p>State the outcome and its units, group order, sample sizes, estimator, confidence level, and handling of missing data. For resampling, report the resampling unit, number of replicates, interval method, and seed. Save the code that created the estimate; <code><a href="../../linnetio/reference/linnet_citations.html">linnet_citations()</a></code> supplies method references, but your final bibliography should be checked against the analyses you report.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/linnet_citations.html">linnet_citations</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cohen J (1988). _Statistical Power Analysis for the Behavioral</span></span>
+<span><span class="co">#&gt; Sciences_, 2nd edition. Lawrence Erlbaum Associates.</span></span>
+<span><span class="co">#&gt; Hedges L (1981). "Distribution theory for Glass's estimator of</span></span>
+<span><span class="co">#&gt; effect size and related estimators." _Journal of Educational</span></span>
+<span><span class="co">#&gt; Statistics_, *6*(2), 107-128. doi:10.3102/10769986006002107</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.3102/10769986006002107&gt;.</span></span>
+<span><span class="co">#&gt; Welch B (1947). "The generalization of 'Student's' problem when</span></span>
+<span><span class="co">#&gt; several different population variances are involved."</span></span>
+<span><span class="co">#&gt; _Biometrika_, *34*(1-2), 28-35. doi:10.1093/biomet/34.1-2.28</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1093/biomet/34.1-2.28&gt;.</span></span>
+<span><span class="co">#&gt; Edgington E, Onghena P (2007). _Randomization Tests_, 4th edition.</span></span>
+<span><span class="co">#&gt; Chapman &amp; Hall/CRC.</span></span>
+<span><span class="co">#&gt; Phipson B, Smyth G (2010). "Permutation P-values should never be</span></span>
+<span><span class="co">#&gt; zero: Calculating exact P-values when permutations are randomly</span></span>
+<span><span class="co">#&gt; drawn." _Statistical Applications in Genetics and Molecular</span></span>
+<span><span class="co">#&gt; Biology_, *9*(1), Article 39. doi:10.2202/1544-6115.1585</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.2202/1544-6115.1585&gt;.</span></span>
+<span><span class="co">#&gt; Efron B (1979). "Bootstrap methods: Another look at the</span></span>
+<span><span class="co">#&gt; jackknife." _The Annals of Statistics_, *7*(1), 1-26.</span></span>
+<span><span class="co">#&gt; doi:10.1214/aos/1176344552</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1214/aos/1176344552&gt;.</span></span>
+<span><span class="co">#&gt; Davison A, Hinkley D (1997). _Bootstrap Methods and Their</span></span>
+<span><span class="co">#&gt; Application_. Cambridge University Press.</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

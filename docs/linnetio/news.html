@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News | linnetIO, Linnet Labs</title>
+<meta name="description" content="What changed in each version of the R package linnetIO.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/news.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/news.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="News | linnetIO, Linnet Labs">
+<meta property="og:description" content="What changed in each version of the R package linnetIO.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/" aria-current="true">linnetIO</a>
+<a href="../concord/">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../linnetio/">Overview</a></li><li><a href="../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../linnetio/reference/">All functions</a></li><li><a href="../linnetio/news.html" aria-current="page">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>News</h1>
+
+<h2 id="linnetio-010">linnetIO 0.1.0</h2>
+<p>Initial release.</p>
+<ul><li>Study planning functions estimate sample size, power, or detectable effects under stated assumptions. <code><a href="../linnetio/reference/plan_study.html">plan_ttest()</a></code> and <code><a href="../linnetio/reference/plan_study.html">plan_anova()</a></code> take <code>team_size</code> and <code>icc1</code> for studies that put whole teams into the groups.</li>
+<li>Measurement tools cover item summaries, scale scores, reliability, dimensionality, exploratory and confirmatory factor analysis, and measurement invariance.</li>
+<li>Analysis functions cover descriptive tables, cross-tabulation, group comparisons, factorial and repeated-measures analysis of variance, rank tests, correlations, linear and logistic regression, mediation, moderation, response-surface analysis, multilevel models, meta-analysis, and selection decisions.</li>
+<li>
+<code>multilevel_model(test = "t")</code> tests predictors with between-within degrees of freedom, which keeps false alarms near the chosen level when there are few groups.</li>
+<li>
+<code>anova_model(var_equal = FALSE)</code> reports Welch's test, which does not need groups that vary by the same amount.</li>
+<li>
+<code>partial_correlation(within = )</code> and <code>multilevel_model(center = "group")</code> compare people inside the same team, so that differences between teams cannot stand in for a link between people.</li>
+<li>
+<code><a href="../linnetio/reference/logistic_regression.html">logistic_regression()</a></code> turns to Firth's penalized likelihood where the usual method has no solution, for example when nobody in one group left.</li>
+<li>
+<code><a href="../linnetio/reference/crosstab.html">crosstab()</a></code> gives the share of each group with its interval, and compares the groups in percentage points, two at a time.</li>
+<li>
+<code><a href="../linnetio/reference/meta_analyze.html">meta_analyze()</a></code> says where the true value of a new study would likely lie. <code>test = "t"</code> uses the test of Knapp and Hartung (2003), which suits reviews of few studies.</li>
+<li>
+<code>cfa(one_factor = TRUE)</code> checks whether one factor would do as well, and <code>score_scale(method = "count")</code> counts the right answers in a test.</li>
+<li>
+<code><a href="../linnetio/reference/adverse_impact.html">adverse_impact()</a></code> puts an interval around the impact ratio. <code><a href="../linnetio/reference/relative_importance.html">relative_importance()</a></code>, <code><a href="../linnetio/reference/rater_agreement.html">rater_agreement()</a></code>, and <code><a href="../linnetio/reference/rater_agreement.html">krippendorff_alpha()</a></code> bootstrap one when <code>n_boot</code> is set.</li>
+<li>
+<code><a href="../linnetio/reference/write_up.html">write_up()</a></code> gives a result as a sentence, a paragraph in American Psychological Association style, tables, and checks. The checks cover the assumptions of the method, curved links, single rows that decide a result, and questions that run against the rest of their scale. <code><a href="../linnetio/reference/save_report.html">save_report()</a></code> writes results to a Word, HTML, or Markdown file.</li>
+<li>
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot()</a></code> draws the figure for a result. Figures fit themselves to the plot pane, and <code><a href="../linnetio/reference/ggsave_linnet.html">ggsave_linnet()</a></code> saves them at journal, slide, or poster size. A correlation table of up to four variables can show a scatterplot for every pair, and a regression can set its predictors side by side, each in steps of one standard deviation.</li>
+<li>
+<code><a href="../linnetio/reference/agreement.html">agreement()</a></code> reports within-team agreement and between-team indices, with team-level results available through <code><a href="https://generics.r-lib.org/reference/tidy.html">generics::tidy()</a></code>.</li>
+<li>
+<code><a href="../linnetio/reference/perm_test.html">perm_test()</a></code> and <code><a href="../linnetio/reference/bootstrap.html">bootstrap()</a></code> support resampling inference. <code><a href="../linnetio/reference/multiverse.html">multiverse()</a></code> compares estimates across a documented set of analysis choices.</li>
+<li>
+<code><a href="../linnetio/reference/score_ipip_neo.html">score_ipip_neo()</a></code> scores IPIP-NEO-120 facets and domains using the bundled key. The bundled example responses are synthetic. Downloading a separate response corpus is an explicit, optional action.</li>
+<li>Result objects print summaries and expose structured values. A session citation registry records references for methods used. <code><a href="../linnetio/reference/linnet_cite.html">linnet_cite()</a></code> looks up the source of a method or of a published questionnaire, by its name or by a topic such as "burnout". When a name is spelled another way it says which entry it took, and it stops when none fits.</li>
+<li>A local Shiny Explorer opens Excel, CSV, and SPSS files. <strong>Plan my analysis</strong> asks what the user wants to find out and how the study was done, then lays out the steps from checking the file to the write-up, with a plain explanation of every result. It counts teams, not people, where a whole team shares what is studied. A plan about hiring compares the rates of every group and shows what each score adds to the others. It ends in a one-page summary, a results section, and the draft of a paper, which names the source of every method. The same question can be asked about other scores, and each document then holds every answer. For a study that has no data yet it gives the number of people, what a smaller study could find, what the study can and cannot show, published questionnaires for what it measures, a study plan for Word, and an empty data file.</li>
+<li>The Explorer finds the table inside an office file, below a title and above the averages, and reads typed answers such as "28 years" as numbers. It finds common faults, such as answers stored as words, codes for missing answers, several spellings of one group, copied rows, and several rows for one person, and repairs them on request. It groups the questions that belong to one score, warns when a score mixes two things, marks tests that have right and wrong answers, and splits or counts the answers to questions where people could tick several. A search finds analyses, data steps, and variables by the names people use for them. The Explorer also supports guided analysis, charts, sample size planning, IPIP scoring, saved projects, and workbook exports to Word, HTML, Markdown, and an R script.</li>
+<li>Six vignettes cover a study workflow, the Explorer app, group inference and resampling, team agreement, response-surface analysis, and IPIP-NEO-120 scoring.</li>
+</ul>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

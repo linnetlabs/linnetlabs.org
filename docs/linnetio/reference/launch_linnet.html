@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>launch_linnet | linnetIO, Linnet Labs</title>
+<meta name="description" content="Launch the linnetIO Explorer. Opens the Explorer, a point-and-click app for the analyses in this package. It reads Excel, CSV, and SPSS files, prepares…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/launch_linnet.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/launch_linnet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="launch_linnet | linnetIO, Linnet Labs">
+<meta property="og:description" content="Launch the linnetIO Explorer. Opens the Explorer, a point-and-click app for the analyses in this package. It reads Excel, CSV, and SPSS files, prepares…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">launch_linnet()</p>
+<h1>Launch the linnetIO Explorer</h1>
+
+<p>Opens the Explorer, a point-and-click app for the analyses in this package. It
+reads Excel, CSV, and SPSS files, prepares the data, and shows each result as
+a sentence, a figure, an American Psychological Association style write-up
+with tables, checks of the assumptions, and the R code behind it.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">launch_linnet</span><span class="op">(</span>data <span class="op">=</span> <span class="cn">NULL</span>, launch.browser <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html">interactive</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame to open. The default opens an example study. Labels
+that <code>haven</code> or <code>foreign</code> read from an SPSS file are kept.</p>
+</dd>
+<dt>launch.browser</dt>
+<dd>
+<p>Open the app in your default browser? Defaults to
+<code>TRUE</code> in an interactive session.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Further arguments passed to <code><a href="https://rdrr.io/pkg/shiny/man/runApp.html">shiny::runApp()</a></code>, such as <code>port</code>.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>Invisibly <code>NULL</code>. Called for the side effect of running the app.
+</p>
+<h2 id="details">Details</h2>
+<p>The pages of the app are:
+</p>
+<ul><li> <p><strong>Plan my analysis</strong>: a few questions about your study lead to a plan. It runs
+from checking the file to a draft report, and explains each step and result.
+</p>
+</li>
+<li> <p><strong>Data</strong>: a grid to view and edit the data, with steps to recode, score,
+compute, filter, and clean. Every step is listed and can be undone.
+</p>
+</li>
+<li> <p><strong>Analyze</strong>: <strong>Guided</strong> starts from thirteen common questions. <strong>Advanced</strong>
+lists every analysis and option.
+</p>
+</li>
+<li> <p><strong>Charts</strong> and <strong>Sample size</strong>: figures of the data, and how many people a
+study needs.
+</p>
+</li>
+<li> <p><strong>Workflows</strong>: suggested sequences of analyses for common projects.
+</p>
+</li>
+<li> <p><strong>Personality</strong>: scores for the IPIP-NEO-120.
+</p>
+</li>
+<li> <p><strong>Workbook</strong>: the results you keep, exported as Word, HTML, or Markdown, or
+as one R script.
+</p>
+</li>
+</ul><p>The app runs on your computer and uses bundled fonts. Your data stays in the
+local R session. <strong>Save project</strong> keeps the data, the steps, your plan, and the
+workbook in one file that the app can open again. Nothing is saved unless you ask.
+</p>
+<p>The Explorer needs the suggested package <code>ggplot2</code>. Some methods need another
+one, such as <code>psych</code> or <code>lavaan</code>, and the app names it when you choose them.
+</p>
+
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">launch_linnet</span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">launch_linnet</span><span class="op">(</span><span class="va">ipip_neo_sample</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

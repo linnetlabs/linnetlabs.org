@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compare_groups | linnetIO, Linnet Labs</title>
+<meta name="description" content="Compare two groups with standardized effect sizes. Reports Cohen's d and the bias-corrected Hedges' g with confidence intervals (the effect size leads…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/compare_groups.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/compare_groups.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="compare_groups | linnetIO, Linnet Labs">
+<meta property="og:description" content="Compare two groups with standardized effect sizes. Reports Cohen's d and the bias-corrected Hedges' g with confidence intervals (the effect size leads…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">compare_groups()</p>
+<h1>Compare two groups with standardized effect sizes</h1>
+
+<p>Reports Cohen's d and the bias-corrected Hedges' g with confidence intervals
+(the effect size leads; the t-test supports), matching the <code>effsize</code> package.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">compare_groups</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">group</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  var_equal <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ref <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame, or the first group's numeric vector.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>The outcome column (bare/string), or the second group's vector.</p>
+</dd>
+<dt>group</dt>
+<dd>
+<p>The two-level grouping column (data-frame interface).</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level (default 0.95).</p>
+</dd>
+<dt>var_equal</dt>
+<dd>
+<p>Use Student's pooled-variance t instead of Welch (default FALSE).</p>
+</dd>
+<dt>paired</dt>
+<dd>
+<p>Within-subject (paired) effect size (default FALSE). Pairs with
+a missing value on either side are left out as pairs. In the data-frame
+interface, give <code>id</code> so that each person is matched to themselves; without
+it, rows are paired in the order they appear within each group.</p>
+</dd>
+<dt>ref</dt>
+<dd>
+<p>Optional reference level (the second group). The estimate is the
+first group's mean minus the reference group's mean, divided by the pooled
+standard deviation. Without it, groups are taken in the order they first
+appear in the data, so set this explicitly when the sign matters.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop missing values (default TRUE).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>id</dt>
+<dd>
+<p>Person identifier for paired data in long form.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_effect</code> object (<code><a href="https://rdrr.io/r/base/print.html">print()</a></code> leads with the effect size;
+<code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> gives the estimates).
+</p>
+<h2 id="details">Details</h2>
+<p>For paired data the result has a third row, <code>Cohen dz</code>: the mean difference
+divided by the standard deviation of the differences. SPSS reports this one by
+default. It is not on the same scale as d for separate groups, because it
+grows with the correlation between the two measurements.
+</p>
+<h2 id="references">References</h2>
+<p>Cohen (1988); Hedges (1981); Welch (1947).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">compare_groups</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Group comparison ─────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Hedges g = 1.58 (large)</span></span>
+<span><span class="co">#&gt;   Observed mean: group1 &gt; group2</span></span>
+<span><span class="co">#&gt;   95% CI [0.07, 3.09]   (excludes zero)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's d   1.75  [0.04, 3.47]</span></span>
+<span><span class="co">#&gt;   Welch Two Sample t-test: t = 2.77, p = 0.0242</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Effect-size categories are descriptive conventions. Report the estimate and interval.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Hedges (1981). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

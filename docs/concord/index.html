@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concord | Linnet Labs</title>
+<meta name="description" content="Concord finds where a repository contradicts itself, in code and in docs, names the file and the line, and keeps internal codenames out of public files.">
+<link rel="canonical" href="https://linnetlabs.org/concord/">
+<meta property="og:url" content="https://linnetlabs.org/concord/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Concord | Linnet Labs">
+<meta property="og:description" content="Concord finds where a repository contradicts itself, in code and in docs, names the file and the line, and keeps internal codenames out of public files.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/" aria-current="true">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Concord: contents</summary><nav aria-label="Concord"><ul><li><a href="../concord/" aria-current="page">Overview</a><ul><li><a href="#find-where-your-repo-contradicts-itself-across-code-and-docs">Find where your repo contradicts itself, across code and docs</a></li><li><a href="#why-it-exists">Why it exists</a></li><li><a href="#token-efficiency">Token efficiency</a></li><li><a href="#updating-only-what-changed">Updating: only what changed</a></li><li><a href="#in-ci-the-leak-guard-and-badge">In CI: the leak guard and badge</a></li><li><a href="#find-drift-across-history">Find drift across history</a></li><li><a href="#the-driver-model">The driver model</a></li><li><a href="#install">Install</a></li><li><a href="#quickstart">Quickstart</a></li><li><a href="#ai-is-optional-and-its-your-key">AI is optional, and it's your key</a></li><li><a href="#status-and-links">Status and links</a></li></ul></li><li><a href="../concord/examples.html">Concord in 30 seconds</a></li><li><a href="../concord/skill.html">Commands for agents</a></li><li><a href="../concord/benchmarks.html">Benchmarks</a></li><li><a href="../concord/paper.html">Paper</a></li><li><a href="https://github.com/linnetlabs/concord">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Concord</h1>
+
+
+<blockquote>
+<h2 id="find-where-your-repo-contradicts-itself-across-code-and-docs">Find where your repo contradicts itself, across code <em>and</em> docs</h2>
+<p><code>$49</code> on the pricing page, <code>$39</code> in an FAQ. <code>MIN_RESPONDENTS = 8</code> in a Python module, <code>"min_n": 5</code> in a config. Concord catches the contradictions <code>grep</code> and concept-graphs don't surface (the same fact stated two different ways, wherever it lives) and answers questions about your repo from the <strong>exact passages, cited to <code>file:line</code></strong>, instead of reading the whole thing into a model.</p>
+</blockquote>
+<p><strong>Status:</strong> <code>init</code> and <code>lint</code> work today with no ML. The semantic features (<code>index</code>, <code>find</code>, <code>read</code>, <code>radar</code>, <code>ui</code>) need the <code>[embeddings]</code> extra and are usable now; treat them as beta. Embeddings run locally via sentiment.ai.</p>
+<p><strong>Keep a sprawling repo telling one story.</strong></p>
+<p>Concord indexes the meaningful content of a repository (docs, specs, READMEs, and the strings, comments and named constants in your code and config) and lets you:</p>
+<ul><li><strong>Radar:</strong> <em>"where does the same fact disagree with itself?"</em> Same topic, same kind of value (a price, a threshold, a gating constant), different number, across prose and source (<code>$49</code> vs <code>$39</code>, <code>MIN_N = 8</code> vs <code>"min_n": 5</code>). With <code>--prose</code> it also surfaces <strong>non-numeric</strong> contradictions (<code>SOC 2 certified</code> vs <code>SOC 2 in progress</code>), LLM-judged over the same retrieval, opt-in. Each conflict gets a deterministic <strong>canonical suggestion</strong> -- the side whose file is fresher (or not lagging) in git is the likely source of truth, no model needed.</li>
+<li><strong>Lint:</strong> <em>"does any internal codename or retired term reach a file that ships publicly?"</em> Deterministic exact-match over a known term list, scanning raw text. Runs in CI or a pre-commit hook.</li>
+<li><strong>Find / Read:</strong> <em>"where else do we say something like this?"</em> and <em>"answer X from the repo."</em> Exact and semantic matches, cited to <code>file:line</code>, pulling only the relevant passages into context instead of whole files.</li>
+<li><strong>Graph:</strong> <em>"how do the docs link together, and which have fallen behind?"</em> A library graph of intra-repo references (markdown links, <code>see X.md</code>, HTML hrefs) joined with per-file git freshness, written to <code>.concord/graph.json</code> and rendered live in the <strong>Graph tab</strong> of <code>concord ui</code> (nodes coloured by freshness, lagging nodes ringed). Flags docs last edited well before the neighbours they link to (<code>lagging</code>); export with <code>concord graph --mermaid</code> (or <code>--dot</code>) to paste a freshness-coloured map into a README/PR.</li>
+<li><strong>Coverage:</strong> <em>"what's undocumented, and which docs trail the code?"</em> <code>concord coverage</code> reads the same graph: code files with <strong>no inbound doc-link</strong> (highest-churn first) and docs that lag the code they reference.</li>
+</ul><p>The core is <strong>deterministic</strong>: the lint is regex, the ranking is geometry, and extraction and the contradiction radar run without a model. A language model enters only as an <em>optional</em> pass to adjudicate flagged contradictions or synthesise retrieved passages, handed only what Concord selected.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Two failure modes plague any repo where strategy, internal notes, and public-facing copy live side by side:</p>
+<ol type="1"><li><strong>Leaks:</strong> an internal codename or a retired product name slips into a published page.</li>
+<li><strong>Drift:</strong> the same fact (a price, a policy, a product name) is stated three different ways across three files, and nobody notices.</li>
+</ol><p>A plain <code>grep</code> catches neither paraphrases nor contradictions. A vector search alone is fuzzy and misses exact strings. Concord runs both signals together.</p>
+<h2 id="token-efficiency">Token efficiency</h2>
+<p>Concord hands a model only the relevant passages, not the whole repo. On a large production repository (a few million tokens), answering <em>"find contradictory pricing information"</em> (chars/4 token estimate; reproduce with the commands in <a href="../concord/benchmarks.html"><code>eval/</code></a>):</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Approach</th>
+<th>Tokens into context</th>
+<th>Gives you the conflicting values?</th>
+</tr></thead><tbody><tr><td>Read the whole repo</td>
+<td><strong>millions</strong></td>
+<td>Yes, but it won't fit most context windows, and you pay for all of it on every query.</td>
+</tr><tr><td><a href="https://github.com/safishamsi/graphify">Graphify</a> (knowledge graph)</td>
+<td><strong>~1,565</strong></td>
+<td><strong>No.</strong> 46 concept nodes plus <code>file:line</code> pointers. Tells you <em>what relates to pricing</em>, not <em>where the numbers disagree</em>; you still open the files.</td>
+</tr><tr><td><strong>Concord</strong> (passage retrieval)</td>
+<td><strong>a few hundred</strong></td>
+<td><strong>Yes.</strong> The verbatim passages, cited to <code>file:line</code>.</td>
+</tr></tbody></table></div><p>A knowledge graph like <a href="https://github.com/safishamsi/graphify">Graphify</a> maps how <em>concepts</em> connect, useful for orientation. Concord retrieves the <em>verbatim prose</em> where a claim lives, and its radar names the specific values that disagree. They're complementary: the graph for structure, Concord for the exact conflicting lines.</p>
+<p>These counts are the read <em>budget</em> (what goes into context), not a measure of answer quality; retrieval accuracy is benchmarked separately in <a href="../concord/benchmarks.html"><code>eval/</code></a>.</p>
+<blockquote>
+<p><strong>Completeness queries.</strong> The numbers above are for <em>targeted</em> questions. For "find <strong>all</strong> X" sweeps (e.g. "every GDPR commitment"), a small top-k with an aggressive cutoff <em>under-retrieves</em>: it returns four near-identical clauses and misses the scattered rest. <code>concord read --all</code> handles this -- it clusters a generous candidate pool into facets and keeps walking the ranking while each hit is on-topic <strong>or</strong> adds a <strong>new facet</strong>, stopping only when neither holds. Recall-complete at the cost of more tokens (the recall-vs-tokens trade, made explicit). Concord prints what it retrieved either way, so the gap is never hidden.</p>
+</blockquote>
+<h2 id="updating-only-what-changed">Updating: only what changed</h2>
+<p>The index records the commit it was built at (<code>.concord/meta.json</code>) <strong>and</strong> a content-hash manifest (<code>.concord/manifest.json</code>). <code>concord update</code> re-embeds only the diff:</p>
+<ul><li><strong>In a git repo:</strong> asks git what changed since the indexed commit (or just <code>HEAD~1..HEAD</code> with <code>--last-commit</code>, for a post-commit hook).</li>
+<li><strong>Outside git (<code>--no-git</code>, or a non-git folder):</strong> diffs the content-hash manifest, so a real edit re-embeds and a bare <code>touch</code> does not.</li>
+</ul><p>Either way, cost scales with the diff, not the corpus.</p>
+<h2 id="in-ci-the-leak-guard-and-badge">In CI: the leak guard and badge</h2>
+<p>Fail the build if a codename reaches a public file, and stamp a badge on your README:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml" tabindex="0"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .github/workflows/leak-guard.yml</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">push</span><span class="kw">,</span><span class="at"> pull_request</span><span class="kw">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">leak-guard</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/setup-python@v5</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">python-version</span><span class="kw">:</span><span class="at"> </span><span class="st">"3.12"</span><span class="at"> </span><span class="kw">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> pip install concord-ai &amp;&amp; concord lint . --scope public</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> badge .    <span class="co"># -&gt; ![Concord](https://img.shields.io/badge/concord-0%20leaks-brightgreen)</span></span></code></pre></div>
+<p>The radar and graph carry the same CI story via exit codes (nonzero fails the build):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> radar . <span class="at">--fail-on</span> conflict     <span class="co"># fail on any value contradiction (or --fail-on verified, LLM-confirmed only)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> graph . <span class="at">--fail-on-lagging</span>      <span class="co"># fail if a doc lags the code it links to</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> coverage . <span class="at">--fail-on</span> undocumented   <span class="co"># fail on undocumented code surface</span></span></code></pre></div>
+<p>Or wire them as <strong>pre-commit hooks</strong> (this repo ships <code>.pre-commit-hooks.yaml</code>):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yaml" tabindex="0"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .pre-commit-config.yaml</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">repos</span><span class="kw">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">repo</span><span class="kw">:</span><span class="at"> https://github.com/linnetlabs/concord</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">rev</span><span class="kw">:</span><span class="at"> v0.0.1</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">hooks</span><span class="kw">:</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> concord-lint</span><span class="co">            # block a codename leak</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> concord-radar</span><span class="co">           # block a value contradiction</span></span></code></pre></div>
+<p>For findings annotated inline on the PR, emit <strong>SARIF</strong> and upload it to GitHub code-scanning (leaks and contradictions then appear in the "Code scanning" tab, on the offending lines):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml" tabindex="0"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .github/workflows/concord.yml</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> pip install concord-ai &amp;&amp; concord lint . --sarif &gt; concord.sarif</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> github/codeql-action/upload-sarif@v3</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">sarif_file</span><span class="kw">:</span><span class="at"> concord.sarif </span><span class="kw">}</span></span></code></pre></div>
+<h2 id="find-drift-across-history">Find drift across history</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> radar .                 <span class="co"># value-conflict candidates (same topic, different number)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> drift <span class="st">"</span><span class="va">$4</span><span class="st">9"</span>             <span class="co"># which commits changed this value (git pickaxe)</span></span></code></pre></div>
+<h2 id="the-driver-model">The driver model</h2>
+<p>Concord's core is a set of deterministic primitives. <em>Who drives the loop</em> is pluggable:</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Driver</th>
+<th>Surface</th>
+<th>Relevance judge</th>
+</tr></thead><tbody><tr><td>Human</td>
+<td><code>concordai</code> (Python CLI), live explorer (<code>concord ui</code>)</td>
+<td>geometry, or your eyes</td>
+</tr><tr><td>Agent</td>
+<td>Claude skill, or MCP server (<code>concord serve --mcp</code>)</td>
+<td>the model</td>
+</tr></tbody></table></div><p>Same engine underneath. A human sits in the seat an agent would otherwise occupy. <code>concord serve --mcp</code> speaks MCP (Model Context Protocol) on stdin/stdout, exposing <code>find</code> / <code>read</code> / <code>radar</code> / <code>graph</code> / <code>coverage</code> / <code>lint</code> as tools any MCP client can call.</p>
+<h2 id="install">Install</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install concord-ai              <span class="co"># lint + exact find (no ML dependencies)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"concord-ai[embeddings]"</span>  <span class="co"># + sentiment.ai embedder for semantic find / read</span></span></code></pre></div>
+<p>Embeddings come from sentiment.ai, which downloads a small e5 model (about 90 MB) and runs it locally on first use. No API key, and no data leaves your machine. sentiment.ai is the only embedding backend; Concord never silently swaps in a different model, since that would make a result look the same while being incomparable.</p>
+<h2 id="quickstart">Quickstart</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> init   .                           <span class="co"># scaffold rules.yaml + gitignore it and .concord/</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> lint   .                           <span class="co"># fail CI if a banned term reaches a public file</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> index  .                           <span class="co"># build the semantic index (self-ignored)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> find   <span class="st">"annual subscription pricing"</span>  <span class="co"># exact + semantic hits, cited to file:line</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> read   <span class="st">"what have we said about pricing?"</span>   <span class="co"># retrieve the relevant passages</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> read   <span class="st">"every GDPR commitment"</span> <span class="at">--all</span>   <span class="co"># recall-complete sweep (walk while new facets appear)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> radar  . <span class="at">--verify</span>                  <span class="co"># find contradictions; --verify lets an LLM confirm + name the canonical value</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> radar  . <span class="at">--prose</span>                   <span class="co"># also catch non-numeric contradictions (SOC2 certified vs in progress); LLM-judged</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> graph  .                           <span class="co"># library graph (doc-links + git freshness) -&gt; .concord/graph.json</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> graph  . <span class="at">--mermaid</span>                 <span class="co"># export a freshness-coloured Mermaid graph to paste into a README/PR</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> coverage .                         <span class="co"># undocumented code (no inbound doc-link) + docs lagging their code</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> resolve .                          <span class="co"># walk confirmed contradictions and apply the fix (interactive; --apply = auto)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> report . <span class="at">--out</span> report.html         <span class="co"># shareable consistency report (lint + radar)</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> drift  <span class="st">"</span><span class="va">$4</span><span class="st">9"</span>                       <span class="co"># which commits changed a value (git pickaxe)</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> topics .                           <span class="co"># annotated topic map (browse; --samples to name them)</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> ui     .                           <span class="co"># premium live explorer: search, topics, radar, + the doc-link Graph tab</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> serve  . <span class="at">--mcp</span>                     <span class="co"># run as an MCP server so agents can call find/read/radar/graph/coverage/lint</span></span></code></pre></div>
+<h2 id="ai-is-optional-and-its-your-key">AI is optional, and it's <em>your</em> key</h2>
+<p>Everything core is <strong>free and deterministic</strong>: lint, find, index, topics, radar candidates, report. The optional LLM steps (<code>radar --verify</code>, <code>resolve</code>, and naming topics in the explorer) call <strong>your own API key</strong> (you pay for usage), and the tool is explicit about it everywhere (a status pill, cost tooltips, CLI notes).</p>
+<ul><li>Set any of <code>DEEPSEEK_API_KEY</code> (the cheap default -- verify/label/resolve is constrained JSON judging, so a frontier model is overkill), <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>MISTRAL_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>GEMINI_API_KEY</code>. Auto-selection prefers DeepSeek when its key is present, then falls through that order; the explorer's settings picker uses whichever keys you actually have.</li>
+<li><code>CONCORD_NO_LLM=1</code> turns AI off entirely; <code>CONCORD_LLM=&lt;provider&gt;</code> forces one.</li>
+<li>No key? Everything except verify / resolve / AI-naming still works.</li>
+</ul><blockquote>
+<p><strong>Your real ruleset stays private, enforced not trusted.</strong> <code>concord init</code> copies <code>rules.example.yaml</code> to <code>rules.yaml</code> and adds <code>rules.yaml</code>, <code>*.local.yaml</code>, and <code>.concord/</code> to your repo's <code>.gitignore</code>. The built index writes its own <code>.concord/.gitignore</code> too. A tool that prevents codename leaks must not leak the codenames, so it makes them uncommittable for you.</p>
+</blockquote>
+<h2 id="status-and-links">Status and links</h2>
+<p><code>init</code> and <code>lint</code> are stable with no ML dependency. The semantic features work and are tested, but are young, so treat them as beta. See <a href="../concord/benchmarks.html"><code>eval/README.md</code></a> for the benchmarks and <a href="../concord/paper.html">the paper</a> for the design.</p>
+<p><a href="https://github.com/linnetlabs/concord">GitHub</a>, MIT licensed, a <a href="../">Linnet Labs</a> project.</p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

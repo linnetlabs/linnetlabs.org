@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>congruence | linnetIO, Linnet Labs</title>
+<meta name="description" content="Response-surface analysis of two comparable predictors. Fits the second-order polynomial of outcome on x, y, and their squares and product, then reports…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/congruence.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/congruence.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="congruence | linnetIO, Linnet Labs">
+<meta property="og:description" content="Response-surface analysis of two comparable predictors. Fits the second-order polynomial of outcome on x, y, and their squares and product, then reports…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">congruence(), rsa()</p>
+<h1>Response-surface analysis of two comparable predictors</h1>
+
+<p>Fits the second-order polynomial of <code>outcome</code> on <code>x</code>, <code>y</code>, and their squares
+and product, then reports the four surface parameters (Edwards &amp; Parry, 1993)
+with <strong>bootstrap confidence intervals</strong> and summarises
+whether similarity between the predictors is associated with the outcome.
+Applications include person-organization fit and comparisons of supervisor
+and subordinate ratings.
+The ratings must be commensurate, and the observed data must cover the region
+of the surface being interpreted. Bootstrap intervals resample rows as
+independent observations. Inspect the <code>a4</code> interval and the overall
+curvature test together; a matching pattern is an association, not a causal
+effect. See <code><a href="../../linnetio/guides/response-surface.html">vignette("response-surface", package = "linnetIO")</a></code>.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">congruence</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">y</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"grand"</span>, <span class="st">"scale"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">2000L</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"percentile"</span>, <span class="st">"bca"</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">rsa</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">y</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"grand"</span>, <span class="st">"scale"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">2000L</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"percentile"</span>, <span class="st">"bca"</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>x, y</dt>
+<dd>
+<p>The two ratings to compare. They must measure comparable constructs
+on the same response scale (for example, two ratings on a 1-5 scale).
+Rescale measures with different ranges before fitting the model.
+Pass bare column names (no quotes): <code>x = sup_values, y = sub_values</code>.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>The outcome column the match is meant to predict.</p>
+</dd>
+<dt>center</dt>
+<dd>
+<p><code>"grand"</code> (default; one pooled grand mean of both), <code>"scale"</code>
+(midpoint of <code>scale</code>), or <code>"none"</code>.</p>
+</dd>
+<dt>scale</dt>
+<dd>
+<p>Length-2 <code>c(min, max)</code> of the common scale (for <code>center="scale"</code>
+and the commensurability check).</p>
+</dd>
+<dt>n_boot</dt>
+<dd>
+<p>Bootstrap resamples for the surface-parameter CIs (default 2000,
+matching <code><a href="../../linnetio/reference/bootstrap.html">bootstrap()</a></code>).</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level (default 0.95).</p>
+</dd>
+<dt>ci_type</dt>
+<dd>
+<p><code>"percentile"</code> (default) or <code>"bca"</code>.</p>
+</dd>
+<dt>seed</dt>
+<dd>
+<p>Optional integer seed - set one to make the bootstrap CIs
+reproducible for a write-up. The drawn seed is always recorded and shared
+across the four CIs.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Listwise-drop incomplete rows (default TRUE).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_rsa</code> result object.
+</p>
+<h2 id="references">References</h2>
+<p>Edwards &amp; Parry (1993); Shanock et al. (2010); Humberg et al. (2019).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co"># Two ratings on the SAME scale, and the outcome their match should predict.</span></span>
+<span><span class="co"># Here engagement is highest when supervisor and employee values agree.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
+<span><span class="va">survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>sup_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, sub_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">survey</span><span class="op">$</span><span class="va">engagement</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">-</span> <span class="op">(</span><span class="va">survey</span><span class="op">$</span><span class="va">sup_values</span> <span class="op">-</span> <span class="va">survey</span><span class="op">$</span><span class="va">sub_values</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu">congruence</span><span class="op">(</span><span class="va">survey</span>, x <span class="op">=</span> <span class="va">sup_values</span>, y <span class="op">=</span> <span class="va">sub_values</span>, outcome <span class="op">=</span> <span class="va">engagement</span>,</span>
+<span>           n_boot <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Response-surface analysis: sup_values and sub_values predicting engagement ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Surface interpretation: negative a4; the congruence hypothesis is supported</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Smaller differences between sup_values and sub_values are associated with higher engagement (a4 = -4.29).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Surface parameters (95% bootstrap CIs, 500 resamples, seed 1)</span></span>
+<span><span class="co">#&gt;     a1 combined predictor level                    -0.03  [-0.24, 0.20]</span></span>
+<span><span class="co">#&gt;     a2 curvature along the line of agreement       -0.14  [-0.42, 0.14]</span></span>
+<span><span class="co">#&gt;     a3 direction of predictor difference           -0.19  [-0.48, 0.09]</span></span>
+<span><span class="co">#&gt;     a4 curvature along the line of disagreement    -4.29  [-4.60, -4.00]  significant</span></span>
+<span><span class="co">#&gt;   (a4 tests the congruence hypothesis; a1–a3 describe other surface features.)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Surface curvature test: F(3, 114) = 271.37, p = 9.9e-52,  incremental R² = 0.87</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   "significant" = the 95% bootstrap CI does not contain 0 (a1–a4 are CI-based; they have no single p-value).</span></span>
+<span><span class="co">#&gt;   For a4: negative values indicate higher outcomes near agreement; positive values indicate higher outcomes with larger differences.</span></span>
+<span><span class="co">#&gt; Cite:  Edwards &amp; Parry (1993); Shanock et al. (2010). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

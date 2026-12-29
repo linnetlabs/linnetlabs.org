@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>format | linnetIO, Linnet Labs</title>
+<meta name="description" content="Write up a result in plain words and APA style. write_up() takes any linnetIO result and returns the text a results section needs: one plain sentence that…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/write_up.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/write_up.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="format | linnetIO, Linnet Labs">
+<meta property="og:description" content="Write up a result in plain words and APA style. write_up() takes any linnetIO result and returns the text a results section needs: one plain sentence that…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">format(&lt;linnet_writeup&gt;)</p>
+<h1>Write up a result in plain words and APA style</h1>
+
+<p><code>write_up()</code> takes any <code>linnetIO</code> result and returns the text a results section
+needs: one plain sentence that answers the question, a paragraph in APA style,
+formatted tables, and the assumption checks. Print it, copy from it, or pass it
+to <code><a href="../../linnetio/reference/save_report.html">save_report()</a></code> for a Word document.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co">## S3 method for class 'linnet_writeup'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/format.html">format</a></span><span class="op">(</span><span class="va">x</span>, style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"markdown"</span>, <span class="st">"html"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">write_up</span><span class="op">(</span><span class="va">x</span>, labels <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>x</dt>
+<dd>
+<p>A result from any analysis function in this package.</p>
+</dd>
+<dt>style</dt>
+<dd>
+<p><code>"text"</code>, <code>"markdown"</code>, or <code>"html"</code>.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to methods.</p>
+</dd>
+<dt>labels</dt>
+<dd>
+<p>Optional named character vector that maps column names to the
+words you want in the text, for example <code>c(perf = "job performance")</code>.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_writeup</code>: a list with <code>title</code>, <code>answer</code>, <code>apa</code>, <code>tables</code>,
+<code>checks</code>, <code>notes</code>, and <code>citations</code>. <code><a href="https://rdrr.io/r/base/format.html">format()</a></code> returns the text as <code>"text"</code>,
+<code>"markdown"</code>, or <code>"html"</code>.
+</p>
+<h2 id="details">Details</h2>
+<p>The wording follows the result. A result that misses the threshold is reported
+as "no clear difference", never as proof of no difference. The threshold is one
+minus the confidence level the analysis used, so <code>conf = 0.95</code> means .05.
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/save_report.html">save_report()</a></code> to save one or more write-ups as a document.
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="st">"Trained"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">40</span><span class="op">)</span>,</span>
+<span>                perf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">3.4</span>, <span class="fl">0.7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">3.9</span>, <span class="fl">0.7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu">write_up</span><span class="op">(</span><span class="fu"><a href="t_test.html">t_test</a></span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">perf</span>, group <span class="op">=</span> <span class="va">group</span><span class="op">)</span>,</span>
+<span>              labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>perf <span class="op">=</span> <span class="st">"job performance"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">w</span></span>
+<span><span class="co">#&gt; Independent-samples t test (Welch)</span></span>
+<span><span class="co">#&gt; ==================================</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Job performance is higher for Trained than for Control: 3.98 against 3.46</span></span>
+<span><span class="co">#&gt; on average.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; A Welch independent-samples t test compared job performance between</span></span>
+<span><span class="co">#&gt; Control (M = 3.46, SD = 0.62, n = 40) and Trained (M = 3.98, SD = 0.65,</span></span>
+<span><span class="co">#&gt; n = 40). The difference was statistically significant, t(77.85) = 3.66,</span></span>
+<span><span class="co">#&gt; p &lt; .001, mean difference (Trained minus Control) = 0.52, 95% CI [0.24,</span></span>
+<span><span class="co">#&gt; 0.80], d = 0.82, 95% CI [0.36, 1.28].</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Descriptive statistics for job performance</span></span>
+<span><span class="co">#&gt; -----------------------</span></span>
+<span><span class="co">#&gt; Group     n     M    SD</span></span>
+<span><span class="co">#&gt; -----------------------</span></span>
+<span><span class="co">#&gt; Control  40  3.46  0.62</span></span>
+<span><span class="co">#&gt; Trained  40  3.98  0.65</span></span>
+<span><span class="co">#&gt; -----------------------</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Test result</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Difference             Estimate        95% CI     t     df       p     d</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Trained minus Control      0.52  [0.24, 0.80]  3.66  77.85  &lt; .001  0.82</span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Assumptions</span></span>
+<span><span class="co">#&gt;   [ok] Normality: No sign of non-normal scores. Shapiro-Wilk W = .992,</span></span>
+<span><span class="co">#&gt;   p = .920.</span></span>
+<span><span class="co">#&gt;   [ok] Equal spread: No sign that the groups differ in spread.</span></span>
+<span><span class="co">#&gt;   Brown-Forsythe F(1, 78) = 0.01, p = .905.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html">format</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"markdown"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ## Independent-samples t test (Welch)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Job performance is higher for Trained than for Control: 3.98 against 3.46 on average.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; A Welch independent-samples *t* test compared job performance between Control (*M* = 3.46, *SD* = 0.62, *n* = 40) and Trained (*M* = 3.98, *SD* = 0.65, *n* = 40). The difference was statistically significant, *t*(77.85) = 3.66, *p* \&lt; .001, mean difference (Trained minus Control) = 0.52, 95% CI [0.24, 0.80], *d* = 0.82, 95% CI [0.36, 1.28].</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; **Table 1.** Descriptive statistics for job performance</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; | Group | *n* | *M* | *SD* |</span></span>
+<span><span class="co">#&gt; | :--- | ---: | ---: | ---: |</span></span>
+<span><span class="co">#&gt; | Control | 40 | 3.46 | 0.62 |</span></span>
+<span><span class="co">#&gt; | Trained | 40 | 3.98 | 0.65 |</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; **Table 2.** Test result</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; | Difference | Estimate | 95% CI | *t* | *df* | *p* | *d* |</span></span>
+<span><span class="co">#&gt; | :--- | ---: | ---: | ---: | ---: | ---: | ---: |</span></span>
+<span><span class="co">#&gt; | Trained minus Control | 0.52 | [0.24, 0.80] | 3.66 | 77.85 | \&lt; .001 | 0.82 |</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ### Assumptions</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; - **Normality** (ok): No sign of non-normal scores. Shapiro-Wilk *W* = .992, *p* = .920.</span></span>
+<span><span class="co">#&gt; - **Equal spread** (ok): No sign that the groups differ in spread. Brown-Forsythe *F*(1, 78) = 0.01, *p* = .905.</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

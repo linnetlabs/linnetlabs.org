@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From study question to report | linnetIO, Linnet Labs</title>
+<meta name="description" content="A study rarely begins with a model. You first need to decide what to measure, how many people to recruit, and whether the measurements support the…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/guides/linnetIO.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/guides/linnetIO.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="From study question to report | linnetIO, Linnet Labs">
+<meta property="og:description" content="A study rarely begins with a model. You first need to decide what to measure, how many people to recruit, and whether the measurements support the…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html" aria-current="page">From study question to report</a><ul><li><a href="#plan-before-looking-at-outcomes">1. Plan before looking at outcomes</a></li><li><a href="#build-an-example-dataset">2. Build an example dataset</a></li><li><a href="#check-the-measurement">3. Check the measurement</a></li><li><a href="#estimate-the-group-difference">4. Estimate the group difference</a></li><li><a href="#assess-aggregation-separately">5. Assess aggregation separately</a></li><li><a href="#keep-the-method-references">6. Keep the method references</a></li><li><a href="#write-up-a-result">7. Write up a result</a></li></ul></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>From study question to report</h1>
+
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span></code></pre></div>
+<p>A study rarely begins with a model. You first need to decide what to measure, how many people to recruit, and whether the measurements support the question. This example follows those decisions with a <strong>simulated</strong> team survey. Its numbers illustrate the workflow; they are not findings about real people.</p>
+<h2 id="plan-before-looking-at-outcomes">1. Plan before looking at outcomes</h2>
+<p>Suppose the main question is whether a coaching condition changes engagement. For a two-group design, <code><a href="../../linnetio/reference/plan_study.html">plan_ttest()</a></code> reports the sample size implied by a chosen standardized difference, power, and significance level. Choose the effect from subject-matter evidence rather than from a default label.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/plan_study.html">plan_ttest</a></span><span class="op">(</span>d <span class="op">=</span> <span class="fl">0.5</span>, power <span class="op">=</span> <span class="fl">0.8</span>, alpha <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Study plan: t-test ──────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Required sample: 128 people total (64 per group)</span></span>
+<span><span class="co">#&gt;   to detect d =  0.5 with 80% power (alpha 0.05, two-tailed).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   • exact n = 63.77 per group → round up to 64.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's effect-size categories are descriptive conventions.</span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Champely (2020). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+<p>The calculation assumes independent observations. If people are nested in teams, consider the design effect and the number of teams as well as the total number of people. See <code><a href="../../linnetio/reference/design_effect.html">?design_effect</a></code> and the <a href="../../linnetio/guides/team-agreement.html">team-agreement article</a>.</p>
+<h2 id="build-an-example-dataset">2. Build an example dataset</h2>
+<p>The four <code>safe_*</code> columns represent responses on a five-point scale. The code sets a seed and creates the data locally, so it runs offline and gives the same example on every machine.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">team</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">"T%02d"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">team</span><span class="op">)</span></span>
+<span><span class="va">team_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">3.5</span>, <span class="fl">0.35</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">team</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">latent_safety</span> <span class="op">&lt;-</span> <span class="va">team_mean</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.6</span><span class="op">)</span></span>
+<span><span class="va">score</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  team <span class="op">=</span> <span class="va">team</span>,</span>
+<span>  safe_1 <span class="op">=</span> <span class="fu">score</span><span class="op">(</span><span class="va">latent_safety</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  safe_2 <span class="op">=</span> <span class="fu">score</span><span class="op">(</span><span class="va">latent_safety</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  safe_3 <span class="op">=</span> <span class="fu">score</span><span class="op">(</span><span class="va">latent_safety</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  safe_4 <span class="op">=</span> <span class="fu">score</span><span class="op">(</span><span class="va">latent_safety</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"coaching"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="va">n</span><span class="op">)</span>,</span>
+<span>                     levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"coaching"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">survey</span><span class="op">$</span><span class="va">safety</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="va">survey</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"safe_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">survey</span><span class="op">$</span><span class="va">engagement</span> <span class="op">&lt;-</span> <span class="fl">3</span> <span class="op">+</span> <span class="fl">0.45</span> <span class="op">*</span> <span class="op">(</span><span class="va">survey</span><span class="op">$</span><span class="va">condition</span> <span class="op">==</span> <span class="st">"coaching"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fl">0.30</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">survey</span><span class="op">$</span><span class="va">safety</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
+<h2 id="check-the-measurement">3. Check the measurement</h2>
+<p>A composite score needs a measurement argument, not just an average. Inspect item distributions and missing responses first. Then examine internal consistency and dimensionality. Alpha and omega describe different models of internal consistency; neither proves that a scale has one factor or measures what you intended.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/describe_scale.html">describe_scale</a></span><span class="op">(</span><span class="va">survey</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">safe_1</span>, <span class="va">safe_2</span>, <span class="va">safe_3</span>, <span class="va">safe_4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Scale descriptives ──────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;      scale   n mean   sd  min  max  skew kurtosis</span></span>
+<span><span class="co">#&gt;  composite 240 3.71 0.68 2.00 5.00 -0.24    -0.60</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cronbach's alpha = 0.82</span></span>
+<span><span class="co">#&gt; Cite:  APA (2020); Joanes &amp; Gill (1998). linnet_citations().</span></span></code></pre></div>
+<p><code><a href="../../linnetio/reference/reliability.html">reliability()</a></code> uses the optional <code>psych</code> package. This quick example omits its bootstrap interval so the vignette builds quickly. In an actual report, retain an interval and state how many bootstrap replicates you used.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/reliability.html">reliability</a></span><span class="op">(</span><span class="va">survey</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">safe_1</span>, <span class="va">safe_2</span>, <span class="va">safe_3</span>, <span class="va">safe_4</span><span class="op">)</span>,</span>
+<span>            omega <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Scale reliability (4 items, n = 240) ──────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Alpha relative to 0.70: at or above</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cronbach's alpha   0.82  95% CI [0.78, 0.85]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   The 0.70 reference is a convention. Omega depends on the stated factor model.</span></span>
+<span><span class="co">#&gt; Cite:  Cronbach (1951); McDonald (1999). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+<p>If an item is reverse-keyed, recode it <strong>before</strong> computing the composite. For a 1–5 item, <code>reverse_score(item, scale = c(1, 5))</code> maps 1 to 5 and preserves missing values. <code><a href="../../linnetio/reference/item_analysis.html">item_analysis()</a></code> and <code><a href="../../linnetio/reference/how_many_factors.html">how_many_factors()</a></code> help investigate a scale that behaves unexpectedly.</p>
+<h2 id="estimate-the-group-difference">4. Estimate the group difference</h2>
+<p>The first group is coaching; <code>ref = "control"</code> makes the contrast explicit. <code><a href="../../linnetio/reference/compare_groups.html">compare_groups()</a></code> reports standardized differences and intervals alongside a t-test. For this simulated dataset, the point is to inspect direction, magnitude, and uncertainty, rather than use a threshold to declare success.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/compare_groups.html">compare_groups</a></span><span class="op">(</span><span class="va">survey</span>, outcome <span class="op">=</span> <span class="va">engagement</span>,</span>
+<span>                             group <span class="op">=</span> <span class="va">condition</span>, ref <span class="op">=</span> <span class="st">"control"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Group comparison ─────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Hedges g = 0.47 (small)</span></span>
+<span><span class="co">#&gt;   Observed mean: coaching &gt; control</span></span>
+<span><span class="co">#&gt;   95% CI [0.22, 0.73]   (excludes zero)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's d   0.48  [0.22, 0.73]</span></span>
+<span><span class="co">#&gt;   Welch Two Sample t-test: t = 3.69, p = 0.000284</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Effect-size categories are descriptive conventions. Report the estimate and interval.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Hedges (1981). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
+<span><span class="co">#&gt;   term     estimate conf.low conf.high interpretation contrast          </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;             </span></span>
+<span><span class="co">#&gt; 1 Cohen d     0.476    0.218     0.734 small          coaching - control</span></span>
+<span><span class="co">#&gt; 2 Hedges g    0.474    0.217     0.731 small          coaching - control</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 7</span></span>
+<span><span class="co">#&gt;   effect   estimate conf.low conf.high ci_excludes_zero  p.value contrast  </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;lgl&gt;               &lt;dbl&gt; &lt;chr&gt;     </span></span>
+<span><span class="co">#&gt; 1 Hedges g    0.474    0.217     0.731 TRUE             0.000284 coaching …</span></span></code></pre></div>
+<p>A standardized effect is useful for comparison across studies, but readers also need the outcome scale and the group summaries. Report those, the sample sizes, the interval, and the analysis choices. If the study was randomized by team, an ordinary individual-level t-test would understate the role of clustering; fit a model appropriate to that design instead.</p>
+<h2 id="assess-aggregation-separately">5. Assess aggregation separately</h2>
+<p>A reliable individual-level scale does not establish that team members agree. <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> uses the actual response scale to compute within-team indices; it also reports ICC(1) and ICC(2), which answer different questions.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">team_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/agreement.html">agreement</a></span><span class="op">(</span><span class="va">survey</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">safe_1</span>, <span class="va">safe_2</span>, <span class="va">safe_3</span>, <span class="va">safe_4</span><span class="op">)</span>,</span>
+<span>                      group <span class="op">=</span> <span class="va">team</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">team_fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Within-team agreement: safe_1, safe_2, safe_3, safe_4 (4 items, 1-5 scale) ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Aggregation assessment: supported by the specified criteria</span></span>
+<span><span class="co">#&gt;   Within-team agreement and reliability of team means meet the specified criteria.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   rwg(j)  0.90  median   (12 of 12 teams with an estimate ≥ 0.70)</span></span>
+<span><span class="co">#&gt;            [auto-picked: 4 items of one scale → the multi-item version]</span></span>
+<span><span class="co">#&gt;   ICC(1)   0.25  → share of variation that is between teams</span></span>
+<span><span class="co">#&gt;   ICC(2)   0.87  → reliability of the team averages (≥ 0.70 is the usual bar)</span></span>
+<span><span class="co">#&gt;   awg      0.68  → a second method that needs no null assumption</span></span>
+<span><span class="co">#&gt;   • Bands ('strong'/'weak') are conventions, not pass/fail cutoffs — report the value (0.70 is the moderate/strong boundary).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   tidy(x)  → per-team estimates + flags     glance(x) → one-row summary + ICC</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  James, Demaree &amp; Wolf (1984); Shrout &amp; Fleiss (1979); Brown &amp; Hauenstein (2005); </span></span>
+<span><span class="co">#&gt;        run linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">team_fit</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 6 × 10</span></span>
+<span><span class="co">#&gt;   group statistic n_raters n_items estimate estimate_raw interpretation</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt;        &lt;int&gt;   &lt;int&gt;    &lt;dbl&gt;        &lt;dbl&gt; &lt;chr&gt;         </span></span>
+<span><span class="co">#&gt; 1 T01   rwg_j           20       4    0.878        0.878 strong        </span></span>
+<span><span class="co">#&gt; 2 T01   awg             20       4    0.591        0.591 moderate      </span></span>
+<span><span class="co">#&gt; 3 T02   rwg_j           20       4    0.906        0.906 very strong   </span></span>
+<span><span class="co">#&gt; 4 T02   awg             20       4    0.718        0.718 strong        </span></span>
+<span><span class="co">#&gt; 5 T03   rwg_j           20       4    0.888        0.888 strong        </span></span>
+<span><span class="co">#&gt; 6 T03   awg             20       4    0.622        0.622 moderate      </span></span>
+<span><span class="co">#&gt; # ℹ 3 more variables: out_of_range &lt;lgl&gt;, negative &lt;lgl&gt;, flag &lt;chr&gt;</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">team_fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 14</span></span>
+<span><span class="co">#&gt;   n_groups n_total statistic null_used scale median_estimate pct_above_70</span></span>
+<span><span class="co">#&gt;      &lt;int&gt;   &lt;int&gt; &lt;chr&gt;     &lt;chr&gt;     &lt;chr&gt;           &lt;dbl&gt;        &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1       12     240 rwg_j     uniform   1-5             0.902            1</span></span>
+<span><span class="co">#&gt; # ℹ 7 more variables: icc1 &lt;dbl&gt;, icc2 &lt;dbl&gt;, aggregation_supported &lt;lgl&gt;,</span></span>
+<span><span class="co">#&gt; #   f &lt;dbl&gt;, df1 &lt;dbl&gt;, df2 &lt;dbl&gt;, p &lt;dbl&gt;</span></span></code></pre></div>
+<p>Here the team variable was generated to create some clustering. In real data, inspect every team, especially small teams and those with low agreement. A single cutoff cannot replace a measurement argument. The <a href="../../linnetio/guides/team-agreement.html">team-agreement article</a> walks through these checks.</p>
+<h2 id="keep-the-method-references">6. Keep the method references</h2>
+<p>Methods used in the session are recorded by the citation registry. The text format is convenient for review; <code>format = "bibtex"</code> produces entries for a reference manager. Check the entries against the final manuscript.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/linnet_citations.html">linnet_citations</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Champely S (2020). _pwr: Basic Functions for Power Analysis_. R</span></span>
+<span><span class="co">#&gt; package version 1.3-0.</span></span>
+<span><span class="co">#&gt; Cohen J (1988). _Statistical Power Analysis for the Behavioral</span></span>
+<span><span class="co">#&gt; Sciences_, 2nd edition. Lawrence Erlbaum Associates.</span></span>
+<span><span class="co">#&gt; Joanes D, Gill C (1998). "Comparing measures of sample skewness</span></span>
+<span><span class="co">#&gt; and kurtosis." _Journal of the Royal Statistical Society: Series</span></span>
+<span><span class="co">#&gt; D_, *47*(1), 183-189. doi:10.1111/1467-9884.00122</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1111/1467-9884.00122&gt;.</span></span>
+<span><span class="co">#&gt; Cronbach L (1951). "Coefficient alpha and the internal structure</span></span>
+<span><span class="co">#&gt; of tests." _Psychometrika_, *16*(3), 297-334.</span></span>
+<span><span class="co">#&gt; doi:10.1007/BF02310555 &lt;https://doi.org/10.1007/BF02310555&gt;.</span></span>
+<span><span class="co">#&gt; Feldt L, Woodruff D, Salih F (1987). "Statistical inference for</span></span>
+<span><span class="co">#&gt; coefficient alpha." _Applied Psychological Measurement_, *11*(1),</span></span>
+<span><span class="co">#&gt; 93-103. doi:10.1177/014662168701100107</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1177/014662168701100107&gt;.</span></span>
+<span><span class="co">#&gt; Cohen J (1988). _Statistical Power Analysis for the Behavioral</span></span>
+<span><span class="co">#&gt; Sciences_, 2nd edition. Lawrence Erlbaum Associates.</span></span>
+<span><span class="co">#&gt; Hedges L (1981). "Distribution theory for Glass's estimator of</span></span>
+<span><span class="co">#&gt; effect size and related estimators." _Journal of Educational</span></span>
+<span><span class="co">#&gt; Statistics_, *6*(2), 107-128. doi:10.3102/10769986006002107</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.3102/10769986006002107&gt;.</span></span>
+<span><span class="co">#&gt; Welch B (1947). "The generalization of 'Student's' problem when</span></span>
+<span><span class="co">#&gt; several different population variances are involved."</span></span>
+<span><span class="co">#&gt; _Biometrika_, *34*(1-2), 28-35. doi:10.1093/biomet/34.1-2.28</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1093/biomet/34.1-2.28&gt;.</span></span>
+<span><span class="co">#&gt; James L, Demaree R, Wolf G (1984). "Estimating within-group</span></span>
+<span><span class="co">#&gt; interrater reliability with and without response bias." _Journal</span></span>
+<span><span class="co">#&gt; of Applied Psychology_, *69*(1), 85-98.</span></span>
+<span><span class="co">#&gt; doi:10.1037/0021-9010.69.1.85</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1037/0021-9010.69.1.85&gt;.</span></span>
+<span><span class="co">#&gt; LeBreton J, Senter J (2008). "Answers to 20 questions about</span></span>
+<span><span class="co">#&gt; interrater reliability and interrater agreement." _Organizational</span></span>
+<span><span class="co">#&gt; Research Methods_, *11*(4), 815-852. doi:10.1177/1094428106296642</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1177/1094428106296642&gt;.</span></span>
+<span><span class="co">#&gt; Brown R, Hauenstein N (2005). "Interrater agreement reconsidered:</span></span>
+<span><span class="co">#&gt; An alternative to the rwg indices." _Organizational Research</span></span>
+<span><span class="co">#&gt; Methods_, *8*(2), 165-184. doi:10.1177/1094428105275376</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1177/1094428105275376&gt;.</span></span>
+<span><span class="co">#&gt; Shrout P, Fleiss J (1979). "Intraclass correlations: Uses in</span></span>
+<span><span class="co">#&gt; assessing rater reliability." _Psychological Bulletin_, *86*(2),</span></span>
+<span><span class="co">#&gt; 420-428. doi:10.1037/0033-2909.86.2.420</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1037/0033-2909.86.2.420&gt;.</span></span></code></pre></div>
+<p>For a reproducible report, save this script and the input data, record <code>packageVersion("linnetIO")</code>, and set a seed for any resampling method. The <a href="../../linnetio/guides/inference.html">inference article</a> shows how.</p>
+<h2 id="write-up-a-result">7. Write up a result</h2>
+<p><code><a href="../../linnetio/reference/write_up.html">write_up()</a></code> turns a result into a sentence, a paragraph in American Psychological Association style, tables, and checks of the assumptions. Give it the words to use for your variables.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/write_up.html">write_up</a></span><span class="op">(</span><span class="va">comparison</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>engagement <span class="op">=</span> <span class="st">"work engagement"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Standardized mean difference</span></span>
+<span><span class="co">#&gt; ============================</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Work engagement averages higher for coaching than for control, a small</span></span>
+<span><span class="co">#&gt; difference (Hedges’ g = 0.47).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Work engagement was compared between coaching (M = 3.39, SD = 0.76,</span></span>
+<span><span class="co">#&gt; n = 120) and control (M = 3.01, SD = 0.87, n = 120) with a standardized</span></span>
+<span><span class="co">#&gt; mean difference, Hedges’ g = 0.47, 95% CI [0.22, 0.73]; Welch’s t test,</span></span>
+<span><span class="co">#&gt; t(233.63) = 3.69, p &lt; .001.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Descriptive statistics</span></span>
+<span><span class="co">#&gt; -------------------------</span></span>
+<span><span class="co">#&gt; Group       n     M    SD</span></span>
+<span><span class="co">#&gt; -------------------------</span></span>
+<span><span class="co">#&gt; coaching  120  3.39  0.76</span></span>
+<span><span class="co">#&gt; control   120  3.01  0.87</span></span>
+<span><span class="co">#&gt; -------------------------</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Effect sizes, coaching minus control</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span>
+<span><span class="co">#&gt; Measure    Estimate        95% CI   Size</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span>
+<span><span class="co">#&gt; Cohen's d      0.48  [0.22, 0.73]  small</span></span>
+<span><span class="co">#&gt; Hedges' g      0.47  [0.22, 0.73]  small</span></span>
+<span><span class="co">#&gt; ----------------------------------------</span></span>
+<span><span class="co">#&gt; Note. Size labels follow Cohen’s conventions (0.2, 0.5, 0.8).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Assumptions</span></span>
+<span><span class="co">#&gt;   [ok] Normality: No sign of non-normal scores. Shapiro-Wilk W = .994,</span></span>
+<span><span class="co">#&gt;   p = .409.</span></span>
+<span><span class="co">#&gt;   [ok] Equal spread: No sign that the groups differ in spread.</span></span>
+<span><span class="co">#&gt;   Brown-Forsythe F(1, 238) = 2.84, p = .093.</span></span></code></pre></div>
+<p>Read each check before you copy the paragraph. A passed check does not prove that an assumption holds. <code><a href="../../linnetio/reference/save_report.html">save_report()</a></code> writes one or more results, with their figures and references, to a Word, HTML, or Markdown file.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/save_report.html">save_report</a></span><span class="op">(</span><span class="va">comparison</span>, file <span class="op">=</span> <span class="st">"coaching-study.docx"</span>, title <span class="op">=</span> <span class="st">"Coaching study"</span><span class="op">)</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

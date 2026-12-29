@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autoplot | linnetIO, Linnet Labs</title>
+<meta name="description" content="Plot within-team agreement per team, against the 0.70 convention.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/autoplot.linnet_agreement.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/autoplot.linnet_agreement.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="autoplot | linnetIO, Linnet Labs">
+<meta property="og:description" content="Plot within-team agreement per team, against the 0.70 convention.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">autoplot(&lt;linnet_agreement&gt;)</p>
+<h1>Plot within-team agreement per team, against the 0.70 convention</h1>
+
+<p>Renders an <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> / <code><a href="../../linnetio/reference/agreement_verbs.html">rwg()</a></code> / <code><a href="../../linnetio/reference/agreement_verbs.html">rwg_j()</a></code> result as a sorted lollipop
+(point-and-stem) chart: one row per team, ordered by its within-team
+agreement (rwg or rwg(j)), with the 0.70 agreement convention marked as a
+reference line. Teams that fall <strong>below</strong> 0.70 – i.e. that disagree
+internally enough that a single team average is not well supported – are
+identified by colour, point shape, and a legend. The chart remains legible in
+greyscale and for readers with colour vision differences. ICC(1) and ICC(2)
+estimates appear in a corner panel, or in the caption when that corner is not
+clear of data.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co">## S3 method for class 'linnet_agreement'</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  dark <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  max_teams <span class="op">=</span> <span class="fl">25L</span>,</span>
+<span>  annotate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  label_values <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  base_size <span class="op">=</span> <span class="fl">11</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>object</dt>
+<dd>
+<p>A <code>linnet_agreement</code> object from <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">rwg()</a></code> or
+<code><a href="../../linnetio/reference/agreement_verbs.html">rwg_j()</a></code>.</p>
+</dd>
+<dt>dark</dt>
+<dd>
+<p>Use the opt-in dark theme (default <code>FALSE</code>, i.e. the clean
+default). Never make dark the default.</p>
+</dd>
+<dt>max_teams</dt>
+<dd>
+<p>If there are more teams than this, show the most extreme
+(lowest- and highest-agreement) teams and note how many were omitted, to
+keep the figure legible. <code>Inf</code> shows all (default <code>25</code>).</p>
+</dd>
+<dt>annotate</dt>
+<dd>
+<p>Add the ICC(1)/ICC(2) reliability annotation when the object
+carries it (default <code>TRUE</code>).</p>
+</dd>
+<dt>label_values</dt>
+<dd>
+<p>Print each team's agreement value next to its point
+(default <code>TRUE</code>).</p>
+</dd>
+<dt>base_size</dt>
+<dd>
+<p>Base font size in points, passed to <code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>
+(default <code>11</code>, a journal size).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused, for future extension.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A ggplot object. Use <code><a href="../../linnetio/reference/ggsave_linnet.html">ggsave_linnet()</a></code> for a PDF with embedded fonts
+or <code><a href="https://ragg.r-lib.org/reference/agg_png.html">ragg::agg_png</a></code> for a PNG.
+</p>
+<h2 id="details">Details</h2>
+<p><strong>Why a lollipop, not a radar / star.</strong> Magnitude is encoded on <em>position</em>
+along a common axis, the most accurate visual channel, and never on filled
+polygon area (area is perceptually deceptive and is a house-rule violation).
+The stem is a quiet visual link from each team to the 0.70 reference, not a
+magnitude in its own right.
+</p>
+<p><strong>The 0.70 line is a convention, not a cutoff.</strong> It is the LeBreton &amp; Senter
+(2008) "moderate" boundary and the field-standard bar for justifying a team
+average; the figure always shows each team's actual value and names the line
+as a guideline. The above/below split is anchored at 0.70 – the meaningful
+reference – never at the data midpoint, and direction is not framed as
+"good"/"bad": low agreement is reported as something to look at, not a defect.
+</p>
+<p><strong>Agreement is only half the question.</strong> Within-team agreement says raters
+inside a team converge; it does not say the team <em>means</em> are reliable or
+distinct. The ICC(1)/ICC(2) annotation carries that second leg so the figure
+cannot be read as settling aggregation on agreement alone.
+</p>
+<p>Single-rater teams (agreement undefined) are shown as hollow markers at the
+reference line and labelled "n = 1 (undefined)" rather than dropped, so
+readers can see every team in the analysis.
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/agreement.html">agreement()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">rwg()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">rwg_j()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">icc()</a></code>, <code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co"># Synthetic survey: one row per person, psychological-safety items, by team.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">teams</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Aurora"</span>, <span class="st">"Borealis"</span>, <span class="st">"Cosmo"</span>, <span class="st">"Delta"</span>, <span class="st">"Echo"</span>, <span class="st">"Fjord"</span><span class="op">)</span></span>
+<span><span class="va">n_per</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">11</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">8</span>, <span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span>      <span class="co"># Fjord has a single rater</span></span>
+<span><span class="va">spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.7</span>, <span class="fl">1.3</span>, <span class="fl">0.5</span>, <span class="fl">1.6</span>, <span class="fl">0.4</span><span class="op">)</span> <span class="co"># Cosmo + Echo disagree internally</span></span>
+<span><span class="va">survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/funprog.html">Map</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">tm</span>, <span class="va">nn</span>, <span class="va">sd</span><span class="op">)</span> <span class="op">{</span></span>
+<span> <span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3.2</span>, <span class="fl">4.4</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  team <span class="op">=</span> <span class="va">tm</span>,</span>
+<span>  psafe_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">nn</span>, <span class="va">mu</span>, <span class="va">sd</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  psafe_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">nn</span>, <span class="va">mu</span>, <span class="va">sd</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  psafe_3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">nn</span>, <span class="va">mu</span>, <span class="va">sd</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="va">teams</span>, <span class="va">n_per</span>, <span class="va">spread</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span> <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="agreement.html">agreement</a></span><span class="op">(</span><span class="va">survey</span>, items <span class="op">=</span> <span class="fu">tidyselect</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html">starts_with</a></span><span class="op">(</span><span class="st">"psafe"</span><span class="op">)</span>,</span>
+<span>         group <span class="op">=</span> <span class="va">team</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span> <span class="va">dark_plot</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span>, dark <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-autoplot-linnet_agreement-unnamed-chunk-4-1.png"><img src="ref-autoplot-linnet_agreement-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">dark_plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-autoplot-linnet_agreement-unnamed-chunk-4-2.png"><img src="ref-autoplot-linnet_agreement-unnamed-chunk-4-2.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

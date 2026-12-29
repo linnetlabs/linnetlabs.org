@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linnet_tokens | linnetIO, Linnet Labs</title>
+<meta name="description" content="linnetIO design tokens. The single, versioned source of colour, typography and spacing values for the linnetIO visual system, derived from Linnet's…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/linnet_tokens.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/linnet_tokens.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="linnet_tokens | linnetIO, Linnet Labs">
+<meta property="og:description" content="linnetIO design tokens. The single, versioned source of colour, typography and spacing values for the linnetIO visual system, derived from Linnet's…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">linnet_tokens</p>
+<h1>linnetIO design tokens</h1>
+
+<p>The single, versioned source of colour, typography and spacing values for the
+linnetIO visual system, derived from Linnet's design-token language so the R
+figures and product UI stay visually aligned without exposing product
+implementation details. The theme and colour scales read from this object;
+mirror token <em>names</em> (e.g. <code>clean$ink</code>, <code>semantic$reference</code>) rather than
+hard-coding ad hoc values.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">linnet_tokens</span></span></code></pre>
+
+
+<h2 id="format">Format</h2>
+<p>A named list. See Details.
+</p>
+<h2 id="details">Details</h2>
+<p>Structure:
+</p>
+<dl><dt>
+<code>clean</code>, <code>dark</code>
+</dt>
+<dd>
+<p>Neutral ramps (ink, muted ink, gridlines, paper /
+ground / well surfaces) for the default light theme and the opt-in dark
+theme respectively.</p>
+</dd>
+<dt><code>palette$categorical</code></dt>
+<dd>
+<p>Eight qualitative hues led by Linnet's moss
+green, ordered so that each new hue is as far as possible from those before
+it under normal, deutan, protan and tritan vision. The first <strong>five</strong> stay
+clearly distinct for every type of colour vision; use the last three only
+with a second cue. Always pair colour with shape, position, or a label.</p>
+</dd>
+<dt><code>palette$sequential</code></dt>
+<dd>
+<p>A single-hue moss ramp, monotonic in lightness so
+it degrades to greyscale. Never a rainbow.</p>
+</dd>
+<dt><code>palette$diverging</code></dt>
+<dd>
+<p>Poles plus a neutral midpoint. The midpoint is
+anchored at the supplied <em>reference</em> (a norm, threshold, or effect = 0),
+NOT the data midpoint. Poles are not auto-valenced good/bad; the caller
+labels them.</p>
+</dd>
+<dt><code>palette$dark</code></dt>
+<dd>
+<p>The same three families for the opt-in dark theme.</p>
+</dd>
+<dt><code>semantic</code></dt>
+<dd>
+<p><code>reference</code>, <code>positive</code>, <code>negative</code>, <code>accent</code> semantic
+tokens (clean and dark variants).</p>
+</dd>
+<dt><code>type</code></dt>
+<dd>
+<p>Font stacks, the modular type scale (minor third, 1.2) in
+points, and the limited 400/500/600 weight set.</p>
+</dd>
+</dl><h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>, <code><a href="../../linnetio/reference/theme_linnet_dark.html">theme_linnet_dark()</a></code>
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">linnet_tokens</span><span class="op">$</span><span class="va">clean</span><span class="op">$</span><span class="va">ink</span></span>
+<span><span class="co">#&gt; [1] "#1e1f23"</span></span>
+<span><span class="va">linnet_tokens</span><span class="op">$</span><span class="va">palette</span><span class="op">$</span><span class="va">categorical</span></span>
+<span><span class="co">#&gt; [1] "#6b7a5b" "#1e1f23" "#5f93ad" "#8c6627" "#2f5a60" "#3f4c33" "#b88c4f"</span></span>
+<span><span class="co">#&gt; [8] "#5d7f83"</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

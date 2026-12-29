@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linnet_cite | linnetIO, Linnet Labs</title>
+<meta name="description" content="Look up the citation for a method, instrument, or algorithm. linnet_cite() is a queryable reference database: ask for the canonical citation of a…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/linnet_cite.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/linnet_cite.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="linnet_cite | linnetIO, Linnet Labs">
+<meta property="og:description" content="Look up the citation for a method, instrument, or algorithm. linnet_cite() is a queryable reference database: ask for the canonical citation of a…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">linnet_cite(), cite()</p>
+<h1>Look up the citation for a method, instrument, or algorithm</h1>
+
+<p><code>linnet_cite()</code> is a queryable reference database: ask for the canonical
+citation of a psychometric method or instrument by name, without running any
+analysis. Matching is forgiving - exact key, alias, or fuzzy ("psych safety",
+"iforest"). When a name is spelled another way, a message says which entry was
+taken, and a name that no entry fits is an error.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">linnet_cite</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"bibtex"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">cite</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="st">"bibtex"</span><span class="op">)</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>x</dt>
+<dd>
+<p>A method/instrument name or key (e.g. <code>"omega"</code>, <code>"rwg"</code>,
+<code>"cronbach"</code>), or a topic that questionnaires measure (e.g.
+<code>"burnout"</code>). If <code>NULL</code>, lists the available keys.</p>
+</dd>
+<dt>format</dt>
+<dd>
+<p><code>"text"</code> (default) or <code>"bibtex"</code>. (RIS export is planned; until
+it is real it is deliberately not offered - BibTeX imports into Zotero/
+Mendeley/EndNote.)</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnetCitation</code> object, which prints formatted.
+</p>
+<h2 id="details">Details</h2>
+<p>The registry also holds the source of published questionnaires, from burnout to
+safety climate. Ask for a questionnaire by its name, or for a topic to see every
+questionnaire on it.
+</p>
+<p>Attribution in <code>linnetIO</code> lives in the citation, never on the figure (there is
+no watermark). This is the proactive face of the citation registry; see also
+<code><a href="../../linnetio/reference/linnet_citations.html">linnet_citations()</a></code> for everything used in the current session.
+</p>
+<p><code>cite()</code> is a short alias. (<code>linnet_cite()</code> is the canonical name because a
+bare <code>cite()</code> masks <code><a href="https://rdrr.io/r/utils/cite.html">utils::cite()</a></code> on attach.)
+</p>
+
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">linnet_cite</span><span class="op">(</span><span class="st">"omega"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; McDonald R (1999). _Test Theory: A Unified Treatment_. Lawrence</span></span>
+<span><span class="co">#&gt; Erlbaum Associates, Mahwah, NJ.</span></span>
+<span><span class="fu">linnet_cite</span><span class="op">(</span><span class="st">"rwg"</span>, format <span class="op">=</span> <span class="st">"bibtex"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; @Article{james1984,</span></span>
+<span><span class="co">#&gt;   author = {Lawrence R. James and Robert G. Demaree and Gerrit Wolf},</span></span>
+<span><span class="co">#&gt;   title = {Estimating within-group interrater reliability with and without response bias},</span></span>
+<span><span class="co">#&gt;   journal = {Journal of Applied Psychology},</span></span>
+<span><span class="co">#&gt;   year = {1984},</span></span>
+<span><span class="co">#&gt;   volume = {69},</span></span>
+<span><span class="co">#&gt;   number = {1},</span></span>
+<span><span class="co">#&gt;   pages = {85--98},</span></span>
+<span><span class="co">#&gt;   doi = {10.1037/0021-9010.69.1.85},</span></span>
+<span><span class="co">#&gt; }</span></span>
+<span><span class="co">#&gt; @Article{lebreton2008,</span></span>
+<span><span class="co">#&gt;   author = {James M. LeBreton and Jenell L. Senter},</span></span>
+<span><span class="co">#&gt;   title = {Answers to 20 questions about interrater reliability and interrater agreement},</span></span>
+<span><span class="co">#&gt;   journal = {Organizational Research Methods},</span></span>
+<span><span class="co">#&gt;   year = {2008},</span></span>
+<span><span class="co">#&gt;   volume = {11},</span></span>
+<span><span class="co">#&gt;   number = {4},</span></span>
+<span><span class="co">#&gt;   pages = {815--852},</span></span>
+<span><span class="co">#&gt;   doi = {10.1177/1094428106296642},</span></span>
+<span><span class="co">#&gt; }</span></span>
+<span><span class="fu">cite</span><span class="op">(</span><span class="st">"cronbach"</span><span class="op">)</span>             <span class="co"># alias, fuzzy match</span></span>
+<span><span class="co">#&gt; Cronbach L (1951). "Coefficient alpha and the internal structure</span></span>
+<span><span class="co">#&gt; of tests." _Psychometrika_, *16*(3), 297-334.</span></span>
+<span><span class="co">#&gt; doi:10.1007/BF02310555 &lt;https://doi.org/10.1007/BF02310555&gt;.</span></span>
+<span><span class="fu">linnet_cite</span><span class="op">(</span><span class="st">"burnout"</span><span class="op">)</span>       <span class="co"># published questionnaires on a topic</span></span>
+<span><span class="co">#&gt; Maslach C, Jackson S (1981). "The measurement of experienced</span></span>
+<span><span class="co">#&gt; burnout." _Journal of Occupational Behaviour_, *2*(2), 99-113.</span></span>
+<span><span class="co">#&gt; doi:10.1002/job.4030020205</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1002/job.4030020205&gt;.</span></span>
+<span><span class="co">#&gt; Kristensen T, Borritz M, Villadsen E, Christensen K (2005). "The</span></span>
+<span><span class="co">#&gt; Copenhagen Burnout Inventory: A new tool for the assessment of</span></span>
+<span><span class="co">#&gt; burnout." _Work &amp; Stress_, *19*(3), 192-207.</span></span>
+<span><span class="co">#&gt; doi:10.1080/02678370500297720</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1080/02678370500297720&gt;.</span></span>
+<span><span class="co">#&gt; Demerouti E, Bakker A, Vardakou I, Kantas A (2003). "The</span></span>
+<span><span class="co">#&gt; convergent validity of two burnout instruments: A</span></span>
+<span><span class="co">#&gt; multitrait-multimethod analysis." _European Journal of</span></span>
+<span><span class="co">#&gt; Psychological Assessment_, *19*(1), 12-23.</span></span>
+<span><span class="co">#&gt; doi:10.1027//1015-5759.19.1.12</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1027//1015-5759.19.1.12&gt;.</span></span>
+<span><span class="fu">linnet_cite</span><span class="op">(</span><span class="op">)</span>                <span class="co"># list available keys</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

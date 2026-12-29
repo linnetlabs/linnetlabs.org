@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concord in 30 seconds | Concord, Linnet Labs</title>
+<meta name="description" content="examples/demo/ is a tiny repo with problems planted on purpose:">
+<link rel="canonical" href="https://linnetlabs.org/concord/examples.html">
+<meta property="og:url" content="https://linnetlabs.org/concord/examples.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Concord in 30 seconds | Concord, Linnet Labs">
+<meta property="og:description" content="examples/demo/ is a tiny repo with problems planted on purpose:">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/" aria-current="true">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Concord: contents</summary><nav aria-label="Concord"><ul><li><a href="../concord/">Overview</a></li><li><a href="../concord/examples.html" aria-current="page">Concord in 30 seconds</a><ul><li><a href="#1-catch-the-codename-leak">1. Catch the codename leak</a></li><li><a href="#2-see-the-document-graph">2. See the document graph</a></li><li><a href="#3-find-undocumented-code">3. Find undocumented code</a></li><li><a href="#4-the-semantic-layer-contradictions">4. The semantic layer: contradictions</a></li></ul></li><li><a href="../concord/skill.html">Commands for agents</a></li><li><a href="../concord/benchmarks.html">Benchmarks</a></li><li><a href="../concord/paper.html">Paper</a></li><li><a href="https://github.com/linnetlabs/concord">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Concord in 30 seconds</h1>
+
+<p><code>examples/demo/</code> is a tiny repo with problems planted on purpose:</p>
+<div class="table" tabindex="0"><table><thead><tr><th>File</th>
+<th>Planted problem</th>
+</tr></thead><tbody><tr><td><code>docs/pricing.md</code> says <code>$49 per seat</code>, <code>docs/faq.md</code> says <code>$39 per seat</code></td>
+<td>a <strong>value contradiction</strong> across two docs</td>
+</tr><tr><td><code>src/limits.py</code> sets <code>MIN_RESPONDENTS = 8</code>, <code>settings.json</code> says <code>"min_respondents": 5</code></td>
+<td>a <strong>code/config contradiction</strong></td>
+</tr><tr><td><code>docs/launch-notes.md</code> mentions <code>Project Nimbus</code></td>
+<td>an internal <strong>codename leak</strong> in a public file</td>
+</tr><tr><td><code>src/limits.py</code> has no doc linking to it</td>
+<td><strong>undocumented code</strong></td>
+</tr></tbody></table></div><p>Everything below runs with <strong>no API key and no embeddings</strong> (the deterministic core).</p>
+<h2 id="1-catch-the-codename-leak">1. Catch the codename leak</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> lint examples/demo <span class="at">--rules</span> examples/demo/rules.demo.yaml <span class="at">--scope</span> public</span></code></pre></div>
+<pre tabindex="0"><code>docs/launch-notes.md:3:1: [error] codename-nimbus -- Internal codename -- ship the public name 'Skyline' instead.
+
+1 finding(s): 1 error, 0 warn</code></pre>
+<p>Exit code is nonzero, so this fails CI. For inline PR annotations, add <code>--sarif</code> and upload it to GitHub code-scanning.</p>
+<h2 id="2-see-the-document-graph">2. See the document graph</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> graph examples/demo</span></code></pre></div>
+<pre tabindex="0"><code># library graph -- 6 files, 3 doc-links (0 stale, 0 lagging)
+
+## most-referenced files (incoming doc-links):
+    1 &lt;-  docs/pricing.md
+    1 &lt;-  docs/faq.md
+    1 &lt;-  docs/launch-notes.md</code></pre>
+<p><code>concord graph examples/demo --mermaid</code> emits a freshness-coloured Mermaid graph to paste into a README or PR. <code>concord ui examples/demo</code> renders the same graph live (the <strong>Graph</strong> tab), nodes coloured by git freshness, lagging docs ringed.</p>
+<h2 id="3-find-undocumented-code">3. Find undocumented code</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> coverage examples/demo</span></code></pre></div>
+<pre tabindex="0"><code># doc coverage -- 6 files, 2 undocumented code file(s), 0 lagging doc(s)
+
+## undocumented code (no doc links in; high-churn first):
+       ...   src/limits.py
+       ...   settings.json</code></pre>
+<h2 id="4-the-semantic-layer-contradictions">4. The semantic layer: contradictions</h2>
+<p>The radar needs the local embedder (no API key; sentiment.ai downloads a ~90 MB e5 model on first use), so it is the one step that isn't zero-setup:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> index examples/demo</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> radar examples/demo            <span class="co"># add --verify to let an LLM confirm + name the canonical value</span></span></code></pre></div>
+<p>It flags same-topic passages whose hard values disagree -- here the <code>$49</code> (pricing.md) vs <code>$39</code> (faq.md) price drift -- and prints a deterministic <strong>canonical suggestion</strong> (the side whose file is fresher in git is the likely source of truth). <code>concord radar --prose</code> extends this to non-numeric contradictions, LLM-judged.</p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

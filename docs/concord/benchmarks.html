@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concord benchmarks | Concord, Linnet Labs</title>
+<meta name="description" content="Two corpora, three scripts. Accuracy is measured against ground truth on a public synthetic corpus; read cost is measured on real repositories (which have…">
+<link rel="canonical" href="https://linnetlabs.org/concord/benchmarks.html">
+<meta property="og:url" content="https://linnetlabs.org/concord/benchmarks.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Concord benchmarks | Concord, Linnet Labs">
+<meta property="og:description" content="Two corpora, three scripts. Accuracy is measured against ground truth on a public synthetic corpus; read cost is measured on real repositories (which have…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/" aria-current="true">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Concord: contents</summary><nav aria-label="Concord"><ul><li><a href="../concord/">Overview</a></li><li><a href="../concord/examples.html">Concord in 30 seconds</a></li><li><a href="../concord/skill.html">Commands for agents</a></li><li><a href="../concord/benchmarks.html" aria-current="page">Benchmarks</a><ul><li><a href="#running">Running</a></li><li><a href="#corpora">Corpora</a></li><li><a href="#results-reproduced-2026-06">Results (reproduced 2026-06)</a></li><li><a href="#a-note-on-extraction">A note on extraction</a></li></ul></li><li><a href="../concord/paper.html">Paper</a></li><li><a href="https://github.com/linnetlabs/concord">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Concord benchmarks</h1>
+
+<p>Two corpora, three scripts. Accuracy is measured against ground truth on a public synthetic corpus; read cost is measured on real repositories (which have no relevance labels, so only cost is reported there, not quality).</p>
+<h2 id="running">Running</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"concord-ai[embeddings]"</span> matplotlib</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> eval/bench_contradictions.py   <span class="co"># contradiction precision/recall -&gt; results_contradictions.json</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> eval/bench_retrieval.py        <span class="co"># stopping-strategy read depth    -&gt; results_retrieval.json</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> eval/bench_scaling.py          <span class="co"># read budget vs corpus size      -&gt; results_scaling.json</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> eval/plot_scaling.py           <span class="co"># render the read-budget figure   -&gt; paper/fig_scaling.png</span></span></code></pre></div>
+<h2 id="corpora">Corpora</h2>
+<ul><li><strong>Bluebird</strong> (<code>corpus/bluebird/</code>, committed): five documents with six embedded conflict types and twelve labelled conflict pairs. The only corpus with ground truth, used for contradiction precision/recall. It is a controlled smoke test, not an independent benchmark: the conflicts were authored to exercise the radar.</li>
+<li><strong>Real repositories</strong> (referenced by path, not committed): <code>roperators</code>, <code>concord</code>, <code>sentiment.ai</code> (public), plus one large proprietary production repository as a scale anchor reported by size only (set <code>CONCORD_BENCH_PRIVATE_REPO</code>). These have no relevance labels, so they measure read cost, not retrieval quality.</li>
+</ul><h2 id="results-reproduced-2026-06">Results (reproduced 2026-06)</h2>
+<p><strong>Contradiction radar (Bluebird).</strong> At the production similarity threshold (0.88) the radar recovers 8 of 12 labelled conflicts (recall 0.67) at precision 0.50. Relaxing the threshold to 0.60, appropriate for so small a corpus, recovers all twelve at precision 0.17. The radar is a high-recall candidate generator; an optional LLM pass adjudicates what it flags.</p>
+<p><strong>Read budget (four repos, 17K to 2.08M corpus tokens).</strong> With a fixed read depth (top-10), a query reads 150 to 307 tokens regardless of corpus size, while reading the whole corpus would grow with it. This is a property of fixed-k retrieval: a read-budget characterisation, not a measure of retrieval quality. The exact nearest-neighbour scan stays under about 13 ms/query (largest repo about 103K passages).</p>
+<h2 id="a-note-on-extraction">A note on extraction</h2>
+<p>Structure-aware extraction (visible HTML text; code comments, strings and named constants; prose paragraphs) is what keeps read cost meaningful. Earlier raw line chunking let un-extracted HTML and JS dominate retrieval and distorted these numbers.</p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

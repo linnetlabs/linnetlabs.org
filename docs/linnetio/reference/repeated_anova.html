@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>repeated_anova | linnetIO, Linnet Labs</title>
+<meta name="description" content="Repeated-measures and mixed ANOVA. Tests whether scores change across repeated measurements of the same people, and, with between, whether that change…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/repeated_anova.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/repeated_anova.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="repeated_anova | linnetIO, Linnet Labs">
+<meta property="og:description" content="Repeated-measures and mixed ANOVA. Tests whether scores change across repeated measurements of the same people, and, with between, whether that change…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">repeated_anova()</p>
+<h1>Repeated-measures and mixed ANOVA</h1>
+
+<p>Tests whether scores change across repeated measurements of the same people,
+and, with <code>between</code>, whether that change differs between groups. It reports
+Mauchly's test of sphericity, the Greenhouse-Geisser and Huynh-Feldt
+corrections, partial and generalized eta-squared, and pairwise comparisons of
+the measurements.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">repeated_anova</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  measures <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  within <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  between <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  within_name <span class="op">=</span> <span class="st">"time"</span>,</span>
+<span>  correction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"GG"</span>, <span class="st">"HF"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  p_adjust <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"holm"</span>, <span class="st">"bonferroni"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>measures</dt>
+<dd>
+<p>Wide data: the columns holding the repeated measurements, in
+order.</p>
+</dd>
+<dt>outcome, within, id</dt>
+<dd>
+<p>Long data: the numeric outcome, the column that says
+which measurement a row is, and the person identifier.</p>
+</dd>
+<dt>between</dt>
+<dd>
+<p>Optional between-person grouping column.</p>
+</dd>
+<dt>within_name</dt>
+<dd>
+<p>Name for the repeated factor when the data are wide.</p>
+</dd>
+<dt>correction</dt>
+<dd>
+<p><code>"auto"</code> (default), <code>"GG"</code>, <code>"HF"</code>, or <code>"none"</code>.</p>
+</dd>
+<dt>p_adjust</dt>
+<dd>
+<p>Adjustment for pairwise comparisons.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_rm_anova</code> object. <code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> returns the ANOVA table.
+</p>
+<h2 id="details">Details</h2>
+<p>The data can come in either shape. <strong>Wide</strong>: one row per person and one column
+per measurement, named in <code>measures</code>. <strong>Long</strong>: one row per measurement, with
+<code>outcome</code>, <code>within</code>, and <code>id</code>. People with a missing measurement are left out,
+because each comparison needs every person at every time point.
+</p>
+<p>With <code>correction = "auto"</code> the headline p-value is uncorrected when Mauchly's
+test is not significant, uses Huynh-Feldt when the Greenhouse-Geisser epsilon
+is .75 or more, and Greenhouse-Geisser below that (Girden, 1992). The table
+always lists all three.
+</p>
+<h2 id="references">References</h2>
+<p>Greenhouse &amp; Geisser (1959); Huynh &amp; Feldt (1976); Mauchly (1940);
+Olejnik &amp; Algina (2003); Girden (1992).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">person</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"coached"</span>, <span class="st">"control"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>,</span>
+<span>                before <span class="op">=</span> <span class="va">person</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">0</span>, <span class="fl">.6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">person</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"coached"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">0</span>, <span class="fl">.6</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">later</span> <span class="op">&lt;-</span> <span class="va">person</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"coached"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">0</span>, <span class="fl">.6</span><span class="op">)</span></span>
+<span><span class="fu">repeated_anova</span><span class="op">(</span><span class="va">d</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">before</span>, <span class="va">after</span>, <span class="va">later</span><span class="op">)</span>, between <span class="op">=</span> <span class="va">group</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Mixed ANOVA: 3 measurements, n = 30</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Term    df    F    p Partial eta2 Generalized eta2</span></span>
+<span><span class="co">#&gt;       group 1, 28 1.46 .237         .049             .043</span></span>
+<span><span class="co">#&gt;        time 2, 56 4.81 .012         .147             .024</span></span>
+<span><span class="co">#&gt;  time:group 2, 56 6.51 .003         .189             .032</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Mauchly's W = .861, p = .132; epsilon GG = .878, HF = .932</span></span>
+<span><span class="co">#&gt;   No sphericity correction applied.</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

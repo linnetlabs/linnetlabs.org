@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>item_analysis | linnetIO, Linnet Labs</title>
+<meta name="description" content="Analyse items in a proposed scale. Per-item difficulty (mean), discrimination (corrected item-total correlation), and alpha-if-dropped - flagging items…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/item_analysis.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/item_analysis.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="item_analysis | linnetIO, Linnet Labs">
+<meta property="og:description" content="Analyse items in a proposed scale. Per-item difficulty (mean), discrimination (corrected item-total correlation), and alpha-if-dropped - flagging items…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">item_analysis()</p>
+<h1>Analyse items in a proposed scale</h1>
+
+<p>Per-item difficulty (mean), discrimination (corrected item-total correlation),
+and alpha-if-dropped - flagging items worth a second look. Wraps psych.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">item_analysis</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">items</span>,</span>
+<span>  cut_discrimination <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  keys <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>items</dt>
+<dd>
+<p>The item columns (tidyselect or character).</p>
+</dd>
+<dt>cut_discrimination</dt>
+<dd>
+<p>Flag items below this corrected item-total r (0.30).</p>
+</dd>
+<dt>keys</dt>
+<dd>
+<p>Items to reverse first: their names, their positions, or a vector of
+1 and -1 with one entry per item. A reversed item's name ends in "-".</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Listwise-drop incomplete rows (default TRUE).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to psych::alpha.</p>
+</dd>
+<dt>scale</dt>
+<dd>
+<p>The lowest and highest possible answer, such as <code>c(1, 5)</code>, used to
+reverse items. Without it the lowest and highest answers in the data are used,
+which gives a reversed item the wrong mean when nobody chose an end point.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_items</code> object.
+</p>
+<h2 id="references">References</h2>
+<p>Nunnally &amp; Bernstein (1994); Cronbach (1951).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"psych"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">300</span>, <span class="cn">TRUE</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"i"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<span>  <span class="fu">item_analysis</span><span class="op">(</span><span class="va">d</span>, items <span class="op">=</span> <span class="fu">tidyselect</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html">starts_with</a></span><span class="op">(</span><span class="st">"i"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; ── Item analysis (6 items, alpha = 0.25) ────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   item        difficulty  discrimination  alpha-if-dropped</span></span>
+<span><span class="co">#&gt;   i1              2.76          0.19            0.15  *</span></span>
+<span><span class="co">#&gt;   i2              3.14         -0.14            0.40  *</span></span>
+<span><span class="co">#&gt;   i3              2.84          0.14            0.19  *</span></span>
+<span><span class="co">#&gt;   i4              2.96          0.22            0.11  *</span></span>
+<span><span class="co">#&gt;   i5              3.20          0.12            0.21  *</span></span>
+<span><span class="co">#&gt;   i6              2.84          0.15            0.18  *</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   • 6 item(s) have weak discrimination: i1, i2, i3, i4, i5, i6.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   * = weak discrimination. Discrimination is the corrected item-total r.</span></span>
+<span><span class="co">#&gt; Cite:  Nunnally &amp; Bernstein (1994). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

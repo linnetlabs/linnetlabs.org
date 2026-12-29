@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/concord | Concord, Linnet Labs</title>
+<meta name="description" content="The commands of Concord for AI agents: lint, find, read, radar, graph, coverage, topics.">
+<link rel="canonical" href="https://linnetlabs.org/concord/skill.html">
+<meta property="og:url" content="https://linnetlabs.org/concord/skill.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="/concord | Concord, Linnet Labs">
+<meta property="og:description" content="The commands of Concord for AI agents: lint, find, read, radar, graph, coverage, topics.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/" aria-current="true">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Concord: contents</summary><nav aria-label="Concord"><ul><li><a href="../concord/">Overview</a></li><li><a href="../concord/examples.html">Concord in 30 seconds</a></li><li><a href="../concord/skill.html" aria-current="page">Commands for agents</a><ul><li><a href="#commands">Commands</a></li><li><a href="#setup-once">Setup (once)</a></li><li><a href="#lint">lint</a></li><li><a href="#find">find</a></li><li><a href="#read-retrieve---synthesise">read (retrieve -&gt; synthesise)</a></li><li><a href="#topics----browse--name">topics -- browse + name</a></li><li><a href="#when-to-use-which">When to use which</a></li></ul></li><li><a href="../concord/benchmarks.html">Benchmarks</a></li><li><a href="../concord/paper.html">Paper</a></li><li><a href="https://github.com/linnetlabs/concord">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>/concord</h1>
+
+<p>Concord turns a repo's prose into something you can lint and query. You (the agent) are one possible <em>driver</em> -- you call the same primitives a human would from the Python package or the live explorer. The engine is deterministic; your job is to drive the loop and synthesise.</p>
+<h2 id="commands">Commands</h2>
+<pre tabindex="0"><code>/concord lint                 # fail if a banned term reaches a public file
+/concord find "&lt;query&gt;"       # exact + semantic hits across the repo, ranked
+/concord read "&lt;question&gt;"    # retrieve relevant passages, then YOU synthesise</code></pre>
+<h2 id="setup-once">Setup (once)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">"concord-ai[embeddings]"</span>   <span class="co"># or just concord-ai for lint-only</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> init .                          <span class="co"># scaffold rules.yaml + gitignore it and .concord/</span></span></code></pre></div>
+<p><code>concord init</code> makes the private ruleset uncommittable before the user ever writes a real codename into it. The ruleset lives in <code>rules.yaml</code> (gitignored -- the user's real codenames) or falls back to the packaged <code>rules.example.yaml</code>. Never print the contents of <code>rules.yaml</code> back into a public artefact; it is the private list of exactly the terms that must not leak.</p>
+<h2 id="lint">lint</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> lint <span class="at">--scope</span> public .</span></code></pre></div>
+<p>Exit code 1 means a banned term reached a scoped file. Report each finding as <code>file:line -- reason</code>. This is deterministic and recall-complete: do not second-guess it or re-scan with grep. If <code>lint</code> reports semantic terms it does not cover, run <code>find</code> for those.</p>
+<h2 id="find">find</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> find <span class="st">"annual subscription pricing"</span></span></code></pre></div>
+<p>Returns exact hits (score <code>=</code>) and semantic hits (cosine) merged and ranked. Use it for "where else do we say this?" and consistency-on-edit ("show near-duplicate wording before I change this line").</p>
+<h2 id="read-retrieve---synthesise">read (retrieve -&gt; synthesise)</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> read <span class="st">"what have we said about pricing?"</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--also</span> <span class="st">"price per user per month"</span> <span class="at">--also</span> <span class="st">"subscription cost tiers"</span></span></code></pre></div>
+<p><code>read</code> returns a <strong>ranked window</strong>, not a fixed top-k. As the driver you do two things the tool deliberately leaves to you -- they recover recall a single tight query misses:</p>
+<ol type="1"><li><strong>Multi-query.</strong> Pass 2-3 phrasings via <code>--also</code>. A single phrasing misses passages that use different words; scores are max-merged so a passage matching ANY phrasing surfaces. (Measured: this recovered pricing recall a single query missed entirely.)</li>
+<li><strong>Patience-walk, no hard limit.</strong> Read the ranked list top-down and stop after ~4-5 <em>consecutive</em> irrelevant passages -- not the first, so one stray neighbour doesn't halt you. A narrow question stops after 2-3; "find ALL the GDPR commitments" keeps going. You're reading them to synthesise anyway, so judging relevance is free. For a broad, multi-faceted question ("find ALL the X"), add <code>--facets</code>: each passage is tagged with its result-facet, so you keep walking while <em>new facets</em> still appear and stop only when both relevance and new facets dry up. This stops a wall of near-duplicate clauses about one facet from crowding the others out of view.</li>
+</ol><p>Then synthesise: summarise, and explicitly flag contradictions (the same price stated two ways). Cite every claim as <code>file:line</code>; never add facts not in the passages. Honest limit: the walk only reaches passages the ranking placed reasonably high -- if recall still looks thin, add another phrasing rather than reading deeper.</p>
+<h2 id="topics----browse--name">topics -- browse + name</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> topics .            <span class="co"># annotated topic map (browse / orientation only -- NOT a query router)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">concord</span> topics . <span class="at">--samples</span>  <span class="co"># representative passages per topic, for YOU to name them</span></span></code></pre></div>
+<p><code>--samples</code> is the "spend a few tokens to describe the splits" path: the tool emits a few central passages per cluster and <strong>you</strong> write a clean human name for each (the auto-labels are heading-or-keyword guesses). Naming stays with the driver -- the tool never calls a generation model. <code>concord ui [path]</code> opens the same topic map + search in the browser as a live explorer.</p>
+<h2 id="when-to-use-which">When to use which</h2>
+<ul><li>"Is anything leaking before we ship?" -&gt; <code>lint</code></li>
+<li>"Where else does this phrase / idea appear?" -&gt; <code>find</code></li>
+<li>"Summarise / find contradictions about X" -&gt; <code>read</code>, then synthesise</li>
+<li>"What's even in this repo / show me a map" -&gt; <code>concord topics</code> (or <code>concord ui</code>)</li>
+</ul>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

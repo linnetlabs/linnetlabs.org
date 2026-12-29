@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autoplot | linnetIO, Linnet Labs</title>
+<meta name="description" content="Plot scale reliability against the 0.70 convention. Draws a reliability() (or cronbach_alpha() / mcdonald_omega()) result: Cronbach's alpha and, when…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/autoplot.linnet_reliability.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/autoplot.linnet_reliability.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="autoplot | linnetIO, Linnet Labs">
+<meta property="og:description" content="Plot scale reliability against the 0.70 convention. Draws a reliability() (or cronbach_alpha() / mcdonald_omega()) result: Cronbach's alpha and, when…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">autoplot(&lt;linnet_reliability&gt;)</p>
+<h1>Plot scale reliability against the 0.70 convention</h1>
+
+<p>Draws a <code><a href="../../linnetio/reference/reliability.html">reliability()</a></code> (or <code><a href="../../linnetio/reference/reliability.html">cronbach_alpha()</a></code> / <code><a href="../../linnetio/reference/reliability.html">mcdonald_omega()</a></code>) result:
+Cronbach's alpha and, when estimated, McDonald's omega appear with their bootstrap
+confidence intervals, read against the conventional 0.70 bar. The bar is marked
+as a labelled <em>reference</em> (with a faint band for the conventional "acceptable"
+region), and the colour is anchored at it: a coefficient whose whole interval
+sits at or above 0.70 reads moss-green, one below reads clay, and one whose
+interval straddles 0.70 reads neutral grey. State is encoded redundantly by
+colour, point shape and a plain-language label, so the figure survives greyscale
+and colour-blind viewing. Available intervals are drawn alongside the
+points, and 0.70 is treated as a convention rather than a pass/fail cutoff.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="co">## S3 method for class 'linnet_reliability'</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  dark <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reference <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  show_drop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  annotate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  base_size <span class="op">=</span> <span class="fl">11</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>object</dt>
+<dd>
+<p>A <code>linnet_reliability</code> object from <code><a href="../../linnetio/reference/reliability.html">reliability()</a></code>,
+<code><a href="../../linnetio/reference/reliability.html">cronbach_alpha()</a></code> or <code><a href="../../linnetio/reference/reliability.html">mcdonald_omega()</a></code>.</p>
+</dd>
+<dt>dark</dt>
+<dd>
+<p>Use the opt-in dark theme (default <code>FALSE</code>, i.e. the clean default).</p>
+</dd>
+<dt>reference</dt>
+<dd>
+<p>The conventional bar to read against (default <code>0.70</code>). This is
+the value the colour is anchored at; it is a convention, not a cutoff.</p>
+</dd>
+<dt>show_drop</dt>
+<dd>
+<p>If <code>TRUE</code>, instead of the coefficient panel, draw the
+<em>alpha-if-dropped</em> view: alpha with each item removed in turn, against the
+whole-scale alpha, so you can identify items associated with lower
+reliability. Default
+<code>FALSE</code>.</p>
+</dd>
+<dt>annotate</dt>
+<dd>
+<p>Add a plain-language read of the leading coefficient
+(default <code>TRUE</code>).</p>
+</dd>
+<dt>base_size</dt>
+<dd>
+<p>Base font size in points (journal default 11).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A ggplot object.
+</p>
+<h2 id="details">Details</h2>
+<p>If the result was computed with <code>ci = FALSE</code>, the points are drawn without bars
+and the caption says so (no fabricated interval).
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/reliability.html">reliability()</a></code>, <code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"psych"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span> <span class="co"># One underlying factor, six 1-5 items (synthetic, tidy-shaped).</span></span>
+<span> <span class="va">loadings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">0.45</span>, <span class="fl">0.75</span><span class="op">)</span></span>
+<span> <span class="va">common</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">250</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">common</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">loadings</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">250</span> <span class="op">*</span> <span class="fl">6</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.8</span></span>
+<span> <span class="va">survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/rescale.html">rescale</a></span><span class="op">(</span><span class="va">x</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">survey</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"wellbeing"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<span></span>
+<span> <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reliability.html">reliability</a></span><span class="op">(</span><span class="va">survey</span>, items <span class="op">=</span> <span class="fu">tidyselect</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html">starts_with</a></span><span class="op">(</span><span class="st">"wellbeing"</span><span class="op">)</span>,</span>
+<span>          omega <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span> <span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span> <span class="va">drop_plot</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span>, show_drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-autoplot-linnet_reliability-unnamed-chunk-4-1.png"><img src="ref-autoplot-linnet_reliability-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">drop_plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-autoplot-linnet_reliability-unnamed-chunk-4-2.png"><img src="ref-autoplot-linnet_reliability-unnamed-chunk-4-2.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

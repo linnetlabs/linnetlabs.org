@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>logistic_regression | linnetIO, Linnet Labs</title>
+<meta name="description" content="Logistic regression for a yes/no outcome. Models the odds of a binary outcome (hired, left, promoted) from one or more predictors. Reports coefficients…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/logistic_regression.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/logistic_regression.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="logistic_regression | linnetIO, Linnet Labs">
+<meta property="og:description" content="Logistic regression for a yes/no outcome. Models the odds of a binary outcome (hired, left, promoted) from one or more predictors. Reports coefficients…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">logistic_regression()</p>
+<h1>Logistic regression for a yes/no outcome</h1>
+
+<p>Models the odds of a binary outcome (hired, left, promoted) from one or more
+predictors. Reports coefficients with odds ratios and confidence intervals,
+the omnibus likelihood-ratio test, three pseudo R-squared values, the
+Hosmer-Lemeshow test, the area under the ROC curve, and a classification
+table.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">logistic_regression</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">predictors</span>,</span>
+<span>  event <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cutoff <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span><span class="op">)</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"ml"</span>, <span class="st">"firth"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>A column with exactly two values: 0/1, <code>TRUE</code>/<code>FALSE</code>, or two
+categories.</p>
+</dd>
+<dt>predictors</dt>
+<dd>
+<p>Predictor columns, numeric or categorical.</p>
+</dd>
+<dt>event</dt>
+<dd>
+<p>The outcome value to model. Default: 1, <code>TRUE</code>, or the second
+factor level (alphabetical for text).</p>
+</dd>
+<dt>cutoff</dt>
+<dd>
+<p>Predicted probability at which a case is classified as the event.</p>
+</dd>
+<dt>ci</dt>
+<dd>
+<p><code>"wald"</code> (default) or <code>"profile"</code>.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop incomplete rows before fitting.</p>
+</dd>
+<dt>method</dt>
+<dd>
+<p><code>"auto"</code> (default) fits by maximum likelihood, and by Firth's
+penalized likelihood where maximum likelihood has no solution. <code>"ml"</code> and
+<code>"firth"</code> ask for one of the two.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_logistic</code> object. <code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> returns the coefficients,
+<code><a href="https://generics.r-lib.org/reference/glance.html">glance()</a></code> the model fit.
+</p>
+<h2 id="details">Details</h2>
+<p>Categorical predictors are dummy-coded against their first level. Wald
+intervals match SPSS; <code>ci = "profile"</code> gives profile-likelihood intervals,
+which behave better in small samples.
+</p>
+<p>Maximum likelihood has no solution when everyone in a group has the same
+outcome (nobody on the night shift left), or when a number sorts the two
+outcomes without a mistake. <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code> then prints a large coefficient with a
+standard error in the hundreds or thousands and a <em>p</em> value near 1, even where
+the link is the clearest one in the data. Firth's penalized likelihood has a
+solution there. With it, the <em>p</em> values come from penalized likelihood-ratio
+tests, <code>statistic</code> is the signed square root of their chi-square, and the
+intervals come from the penalized profile likelihood.
+</p>
+<h2 id="references">References</h2>
+<p>Hosmer, Lemeshow &amp; Sturdivant (2013); Nagelkerke (1991); Firth
+(1993); Heinze &amp; Schemper (2002).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">logistic_regression</span><span class="op">(</span><span class="va">mtcars</span>, outcome <span class="op">=</span> <span class="va">am</span>, predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">qsec</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Logistic regression: odds that am is 1 (13 of 32)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;         Term     b    SE Chi-square      p</span></span>
+<span><span class="co">#&gt;  (Intercept) 51.80 23.53      19.35 &lt; .001</span></span>
+<span><span class="co">#&gt;           wt -7.06  2.99      29.12 &lt; .001</span></span>
+<span><span class="co">#&gt;         qsec -1.74  0.87      10.30   .001</span></span>
+<span><span class="co">#&gt;                                 OR</span></span>
+<span><span class="co">#&gt;  31,297,225,989,566,737,940,480.00</span></span>
+<span><span class="co">#&gt;                               0.00</span></span>
+<span><span class="co">#&gt;                               0.18</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                 95% CI</span></span>
+<span><span class="co">#&gt;  [43,844,762.44, 1,716,060,646,843,447,422,264,957,749,242,834,790,282,553,519,377,550,358,478,580,425,114,861,744,404,425,735,261,098,544,683,454,974,335,647,744.00]</span></span>
+<span><span class="co">#&gt;                                                                                                                                                           [0.00, 0.07]</span></span>
+<span><span class="co">#&gt;                                                                                                                                                           [0.00, 0.64]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Model chi-square(2) = 30.63, p &lt; .001; Nagelkerke R-squared = .94; AUC = 1.00</span></span>
+<span><span class="co">#&gt;   Correctly classified: 97% (59% by always guessing the larger group)</span></span>
+<span><span class="co">#&gt;   The predictors separate a part of the two outcomes perfectly, so maximum likelihood has no solution. Firth's penalized likelihood was used instead.</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

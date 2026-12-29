@@ -1,0 +1,480 @@
+[
+  {
+    "id": "differ",
+    "goal": "Do groups differ?",
+    "ask": "Does the training improve skills?",
+    "who": "80 people, half of them on a waiting list",
+    "answer": [
+      "Among people alike in skill at the start, skill at the end is higher for Training than for Waiting list: 66.10 against 60.61 on average."
+    ],
+    "rows": [
+      {
+        "label": "How large is the gap?",
+        "text": "Medium, by common rules of thumb. The averages lie 5.50 apart before rounding. The true gap could be anything from 3.81 to 7.18."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. If there were really no difference, one this large or larger would turn up in fewer than 1 in 1,000 studies like this one."
+      },
+      {
+        "label": "What is the reason?",
+        "text": "The difference comes from what you did to the groups, because chance decided who went where. This holds if the groups were treated alike in every other way and few people dropped out."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That the content of what was done made the difference. One group got nothing in the meantime. Attention and high hopes alone can change people."
+      }
+    ],
+    "alt": "Among people alike in skill at the start, skill at the end is higher for Training than for Waiting list: 66.10 against 60.61 on average.",
+    "figure": {
+      "file": "assets/answers/differ.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "factorial_anova",
+      "compare_groups"
+    ]
+  },
+  {
+    "id": "change",
+    "goal": "Did something change over time?",
+    "ask": "Does stress go down after the workshop, and does it stay down?",
+    "who": "60 people, asked three times",
+    "answer": [
+      "Stress averages 22.51 before, 18.24 right after, and 20.51 three months later. It went down clearly at first and then came part of the way back. Three months later it was still clearly lower than before."
+    ],
+    "rows": [
+      {
+        "label": "How large is the change?",
+        "text": "Medium, by common rules of thumb. The lowest and the highest average lie 4.27 apart, on a scale from 0 to 40. Right after, 45 of the 59 people were lower than before and 9 higher. Three months later, 38 were lower than before and 17 higher. With no change, about as many would go up as down."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. If there were really no change, one this large or larger would turn up in fewer than 1 in 1,000 studies like this one."
+      },
+      {
+        "label": "How many people?",
+        "text": "The answer rests on the 59 of 60 people who have a score every time. That is why these averages can differ a little from the ones further down."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That what was done in between caused the change. Without a second group that did not go through it, the season, other events, or practice with the questions could be the reason."
+      }
+    ],
+    "alt": "Stress averages 22.51 before, 18.24 right after, and 20.51 three months later. It went down clearly at first and then came part of the way back. Three months later it was still clearly lower than before.",
+    "figure": {
+      "file": "assets/answers/change.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "repeated_anova",
+      "compare_groups"
+    ]
+  },
+  {
+    "id": "relate",
+    "goal": "Do two things go together?",
+    "ask": "Do satisfied people think less about leaving?",
+    "who": "149 answers to a staff survey",
+    "answer": [
+      "People with higher job satisfaction tend to have lower intention to leave."
+    ],
+    "rows": [
+      {
+        "label": "How strong is the link?",
+        "text": "Medium, by common rules of thumb: .46, where 0 is no link and 1 a perfect one. In the third of people with the highest job satisfaction, the average intention to leave is 2.46. In the third with the lowest it is 3.40."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. If there were really no link, one this strong or stronger would turn up in fewer than 1 in 1,000 studies like this one."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That one causes the other. It could be the other way round, or something else could drive both."
+      }
+    ],
+    "alt": "People with higher job satisfaction tend to have lower intention to leave.",
+    "figure": {
+      "file": "assets/answers/relate.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "correlation",
+      "cor_table"
+    ]
+  },
+  {
+    "id": "predict",
+    "goal": "What predicts an outcome?",
+    "ask": "Does stress predict who quits?",
+    "who": "150 people, a year later",
+    "answer": [
+      "Among people alike in age, the chance that someone quit goes up with stress at the end."
+    ],
+    "rows": [
+      {
+        "label": "How strong is the link?",
+        "text": "Where stress at the end is low, the chance that someone quit is about 10%. Where it is high, it is 24%."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. If there were really no link, one this strong or stronger would still turn up in about 3 in 100 studies like this one."
+      },
+      {
+        "label": "How many people?",
+        "text": "The answer rests on 149 of the 150 people in your file. Number 28 has 13 for age, which counts as no answer."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That one causes the other. It could be the other way round, or something else could drive both."
+      }
+    ],
+    "alt": "Among people alike in age, the chance that someone quit goes up with stress at the end.",
+    "figure": {
+      "file": "assets/answers/predict.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "logistic_regression",
+      "regression"
+    ]
+  },
+  {
+    "id": "why",
+    "goal": "Why does one thing go with another?",
+    "ask": "Do people with burnout want to leave because they are less satisfied?",
+    "who": "149 answers to a staff survey",
+    "answer": [
+      "The numbers fit your idea: higher burnout goes with lower job satisfaction, and higher job satisfaction goes with lower intention to leave."
+    ],
+    "rows": [
+      {
+        "label": "How much does it explain?",
+        "text": "This path carries about 28% of the link between burnout and intention to leave. The rest runs some other way. Such a share changes a lot from sample to sample, so it is a rough guess."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. The analysis was repeated on 200 samples drawn from your data, and nearly all of them gave the same answer."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That burnout causes intention to leave. The link could run the other way, or something else could drive both."
+      }
+    ],
+    "alt": "The numbers fit the idea behind the study: higher burnout goes with lower job satisfaction, and higher job satisfaction goes with lower intention to leave.",
+    "figure": {
+      "file": "assets/answers/why.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "mediation",
+      "interpret_mediation"
+    ]
+  },
+  {
+    "id": "when",
+    "goal": "When, or for whom, is a link stronger?",
+    "ask": "Does a high workload strain people less when they have support?",
+    "who": "240 people",
+    "answer": [
+      "People with higher workload tend to have higher strain.",
+      "How workload goes with strain depends on support.",
+      "With each extra point of workload, strain is 0.59 higher where support is low and 0.10 higher where it is high. The link is clear where support is low or average, but not where it is high."
+    ],
+    "rows": [
+      {
+        "label": "How strong is the link itself?",
+        "text": "Medium, by common rules of thumb. It accounts for 14% of the differences in strain. The rest goes with things that are not in this analysis."
+      },
+      {
+        "label": "How much does the link change?",
+        "text": "The change accounts for another 6.3% of the differences in strain. In field studies, an interaction usually explains 1% to 3% of the differences between people."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "The link itself: luck alone would seldom give a result like this. If there were really no link, one this strong or stronger would turn up in fewer than 1 in 1,000 studies like this one. That it depends on support: luck alone would give a difference in the link this large in fewer than 1 in 1,000 studies like this one."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That workload causes strain. The link could run the other way, or something else could drive both."
+      }
+    ],
+    "alt": "People with higher workload tend to have higher strain. How workload goes with strain depends on support. With each extra point of workload, strain is 0.59 higher where support is low and 0.10 higher where it is high. The link is clear where support is low or average, but not where it is high.",
+    "figure": {
+      "file": "assets/answers/when.png",
+      "width": 1300,
+      "height": 473.4
+    },
+    "run": [
+      "moderation",
+      "simple_slopes"
+    ]
+  },
+  {
+    "id": "scale",
+    "goal": "Does my questionnaire measure well?",
+    "ask": "Do these seven questions measure satisfaction and burnout?",
+    "who": "149 answers to a staff survey",
+    "answer": [
+      "The questions group the way they should: four about job satisfaction and three about burnout.",
+      "People answer the questions about job satisfaction and burnout consistently enough to turn each group into one score.",
+      "The data show no clear difference in job satisfaction or burnout between Female and Male."
+    ],
+    "rows": [
+      {
+        "label": "How large are the gaps?",
+        "text": "Job satisfaction: the averages lie 0.33 apart, on a scale from 1 to 5. The true gap could be anything from 0.67 higher for Female to 0.01 higher for Male. Burnout: the averages lie 0.25 apart, on a scale from 1 to 5. The true gap could be anything from 0.12 higher for Female to 0.61 higher for Male."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck could explain either gap. Even with no gap at all, one this large or larger would turn up in about 6 in 100 studies like this one for job satisfaction and in about 18 in 100 for burnout."
+      },
+      {
+        "label": "How many people?",
+        "text": "The answer rests on 148 of the 149 people in your file. Row 4 has a blank where it needs a value. The comparison of the groups rests on 141 of the 149 people in your file. The other 8 have “Prefer not to say” for gender, which counts as no answer."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That the groups are the same on job satisfaction or burnout. Your study found no clear difference. That does not prove that there is none."
+      }
+    ],
+    "alt": "The questions group the way they should: four about job satisfaction and three about burnout. People answer the questions about job satisfaction and burnout consistently enough to turn each group into one score. The data show no clear difference in job satisfaction or burnout between Female and Male.",
+    "figure": {
+      "file": "assets/answers/scale.png",
+      "width": 1300,
+      "height": 397.8
+    },
+    "run": [
+      "cfa",
+      "reliability"
+    ]
+  },
+  {
+    "id": "agree",
+    "goal": "Do raters or team members agree?",
+    "ask": "Do two raters give the same scores?",
+    "who": "60 work samples",
+    "answer": [
+      "The two raters agree strongly, so you can go by either of them.",
+      "The average of their ratings is good enough to use."
+    ],
+    "rows": [
+      {
+        "label": "How strong is the agreement?",
+        "text": "Of the 60 cases that both rated, rater 2 gave the higher score in 6 and rater 1 in 5. In 49 they gave the same. Agreement beyond luck is .95, where 0 is no better than luck and 1 is perfect. Near misses count as partly right. The true agreement could be anything from .92 to .98."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That the raters are right. They can agree and share the same mistake."
+      }
+    ],
+    "alt": "The two raters agree strongly, so the scores of either one will do. The average of their ratings is good enough to use.",
+    "figure": {
+      "file": "assets/answers/agree.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "rater_agreement",
+      "agreement"
+    ]
+  },
+  {
+    "id": "hire",
+    "goal": "Is a hiring process fair and useful?",
+    "ask": "Do hiring rates differ, and does the test predict performance?",
+    "who": "300 applicants",
+    "answer": [
+      "By sex, 45% of female applicants (68 of 150) and 40% of male applicants (60 of 150) were hired.",
+      "By ethnicity, 48% of Black (46 of 96), 42% of White (65 of 155), and 35% of Asian applicants (17 of 49) were hired.",
+      "People with a higher test score tend to have a higher performance rating."
+    ],
+    "rows": [
+      {
+        "label": "How large is the gap?",
+        "text": "The rate for Asian applicants is 72% of the rate for Black applicants. US guidelines call for a closer look below 80%. With two more hired, it would have been 81%. The rate for male applicants is 88% of the rate for female applicants, above that line. The data show no clear difference in test score by sex or ethnicity."
+      },
+      {
+        "label": "How strong is the link?",
+        "text": "Medium, by common rules of thumb: .44, where 0 is no link and 1 a perfect one. In the third of people with the highest test score, the average performance rating is 3.38. In the third with the lowest it is 2.79."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck could explain both gaps. The true figures could be anything from 68% to 115% for sex and from 47% to 112% for ethnicity. Above 100%, the other group has the lower rate. Test score: luck alone would give a link this strong in fewer than 1 in 1,000 rounds of hiring like this one."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That a rate below 80% of the highest proves that the process is unfair, or a rate above it that it is fair."
+      }
+    ],
+    "alt": "By sex, 45% of female applicants (68 of 150) and 40% of male applicants (60 of 150) were hired. By ethnicity, 48% of Black (46 of 96), 42% of White (65 of 155), and 35% of Asian applicants (17 of 49) were hired. People with a higher test score tend to have a higher performance rating.",
+    "figure": {
+      "file": "assets/answers/hire.png",
+      "width": 1300,
+      "height": 352
+    },
+    "run": [
+      "adverse_impact",
+      "correlation"
+    ]
+  },
+  {
+    "id": "describe",
+    "goal": "Who took part, and what did they say?",
+    "ask": "Who answered the survey, and how satisfied are they?",
+    "who": "149 answers to a staff survey",
+    "answer": [
+      "149 people took part.",
+      "Gender: Female 52%, Male 42%, and “Prefer not to say” 5%.",
+      "Job satisfaction averages 3.10, on a scale from 1 to 5."
+    ],
+    "rows": [
+      {
+        "label": "How sure is this?",
+        "text": "These are counts and averages of the people in your file, so there is nothing to test."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That people in general would answer like this. That needs a sample drawn from them at random."
+      }
+    ],
+    "alt": "149 people took part. Gender: Female 52%, Male 42%, and “Prefer not to say” 5%. Job satisfaction averages 3.10, on a scale from 1 to 5.",
+    "figure": {
+      "file": "assets/answers/describe.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "describe_variables",
+      "frequencies"
+    ]
+  },
+  {
+    "id": "fit",
+    "goal": "Does a match between two things matter?",
+    "ask": "Does strain depend on a match between workload and support?",
+    "who": "240 people",
+    "answer": [
+      "Strain is higher where workload is above support than where support is above workload. The data do not show clearly whether a match matters beyond that."
+    ],
+    "rows": [
+      {
+        "label": "How large is the gap?",
+        "text": "Strain is about 0.48 higher where workload lies one point above support than where it lies one point below, on a scale from 1 to 5. The true gap could be anything from 0.35 to 0.62."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "The first part is clear: the analysis was repeated on 200 samples drawn from your data, and nearly all of them gave the same answer. About a match they did not agree."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That one of these causes strain. The link could run the other way, or something else could drive both."
+      }
+    ],
+    "alt": "Strain is higher where workload is above support than where support is above workload. The data do not show clearly whether a match matters beyond that.",
+    "figure": {
+      "file": "assets/answers/fit.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "congruence",
+      "interpret_congruence"
+    ]
+  },
+  {
+    "id": "pool",
+    "goal": "What do several studies show together?",
+    "ask": "What do ten studies show together?",
+    "who": "10 studies",
+    "answer": [
+      "Across ten studies there is a clear link on average, and the studies differ somewhat."
+    ],
+    "rows": [
+      {
+        "label": "How large is it?",
+        "text": "Small, by common rules of thumb. The average is .26, where 0 is no link and 1 a perfect one, and the true one could be anything from .19 to .32. In a new study, the true value would likely lie between .12 and .40."
+      },
+      {
+        "label": "How sure is this?",
+        "text": "Luck alone would seldom give a result like this. If there were really no average effect, one this large or larger would turn up in fewer than 1 in 1,000 sets of studies like this one."
+      },
+      {
+        "label": "What it does not show",
+        "text": "That one of the two things causes the other. The average of many links is still only a link."
+      }
+    ],
+    "alt": "Across ten studies there is a clear link on average, and the studies differ somewhat.",
+    "figure": {
+      "file": "assets/answers/pool.png",
+      "width": 1300,
+      "height": 600
+    },
+    "run": [
+      "meta_analyze"
+    ]
+  },
+  {
+    "id": "plan",
+    "goal": "How many people do I need?",
+    "ask": "How many people does a study of two groups need?",
+    "who": "it has not started yet",
+    "answer": [
+      "Plan for 64 people in each group, 128 in total."
+    ],
+    "alt": "The number of people needed falls steeply as the difference to be found grows.",
+    "figure": {
+      "file": "assets/answers/plan.png",
+      "width": 1300,
+      "height": 720
+    },
+    "run": [
+      "plan_ttest",
+      "plan_study"
+    ],
+    "rows": [
+      {
+        "label": "What it rests on",
+        "text": "An 80% chance of finding the difference if it is there, with a test at the .05 level."
+      },
+      {
+        "label": "If the difference is not medium",
+        "text": "A small one takes 394 people in each group. A large one takes 26."
+      }
+    ]
+  },
+  {
+    "id": "person",
+    "goal": "How do I score a personality questionnaire?",
+    "ask": "What are these people like?",
+    "who": "made-up answers to 120 questions about personality",
+    "answer": [
+      "Of the five broad traits, Neuroticism is highest on average and Agreeableness is lowest: 3.21 against 2.98, on a scale from 1 to 5."
+    ],
+    "alt": "The average and the spread of each of the five broad traits.",
+    "figure": {
+      "file": "assets/answers/person.png",
+      "width": 1300,
+      "height": 680
+    },
+    "run": [
+      "score_ipip_neo",
+      "ipip_facets"
+    ],
+    "rows": [
+      {
+        "label": "What you get",
+        "text": "A score from 1 to 5 for each of 5 broad traits and 30 narrower ones, from the 120 public questions of the IPIP-NEO-120."
+      },
+      {
+        "label": "What it does not show",
+        "text": "How a person compares with others. The scores are plain averages of the answers. They are no diagnosis and say nothing about who fits a job."
+      }
+    ]
+  }
+]

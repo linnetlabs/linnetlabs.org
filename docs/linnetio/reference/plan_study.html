@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plan_correlation | linnetIO, Linnet Labs</title>
+<meta name="description" content="Calculate statistical power and sample size. One front door over the designs IO students actually run. design picks the calculation; leave n NULL to solve…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/plan_study.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/plan_study.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="plan_correlation | linnetIO, Linnet Labs">
+<meta property="og:description" content="Calculate statistical power and sample size. One front door over the designs IO students actually run. design picks the calculation; leave n NULL to solve…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">plan_correlation(), plan_ttest(), plan_anova(), plan_regression(), plan_moderation(), plan_aggregation(), plan_study()</p>
+<h1>Calculate statistical power and sample size</h1>
+
+<p>One front door over the designs IO students actually run. <code>design</code> picks the
+calculation; leave <code>n</code> <code>NULL</code> to solve for sample size, or give <code>n</code> to get the
+detectable effect. Effect sizes accept <code>"small"</code>/<code>"medium"</code>/<code>"large"</code> or a
+number.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">plan_correlation</span><span class="op">(</span>r <span class="op">=</span> <span class="cn">NULL</span>, n <span class="op">=</span> <span class="cn">NULL</span>, power <span class="op">=</span> <span class="fl">0.8</span>, alpha <span class="op">=</span> <span class="fl">0.05</span>, tails <span class="op">=</span> <span class="st">"two"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_ttest</span><span class="op">(</span></span>
+<span>  d <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  tails <span class="op">=</span> <span class="st">"two"</span>,</span>
+<span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"two"</span>, <span class="st">"one"</span>, <span class="st">"paired"</span><span class="op">)</span>,</span>
+<span>  team_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  icc1 <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_anova</span><span class="op">(</span></span>
+<span>  <span class="va">groups</span>,</span>
+<span>  f <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  team_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  icc1 <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_regression</span><span class="op">(</span></span>
+<span>  <span class="va">predictors</span>,</span>
+<span>  r2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"overall"</span>, <span class="st">"single"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_moderation</span><span class="op">(</span></span>
+<span>  predictors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  delta_r2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  base_r2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  added <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_aggregation</span><span class="op">(</span></span>
+<span>  target_icc2 <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  icc1 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  k <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  teams <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plan_study</span><span class="op">(</span></span>
+<span>  <span class="va">design</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  effect <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  k <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  predictors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tails <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"two"</span>, <span class="st">"one"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>r</dt>
+<dd>
+<p>Expected correlation for <code>plan_correlation()</code>.</p>
+</dd>
+<dt>n</dt>
+<dd>
+<p>Sample size (leave <code>NULL</code> to solve for it). For two groups in
+<code>plan_ttest()</code> and for <code>plan_anova()</code> it is the number in each group; for
+paired data, the number of pairs. With <code>team_size</code> it is the number of teams in
+each group.</p>
+</dd>
+<dt>power</dt>
+<dd>
+<p>Target power (default 0.80).</p>
+</dd>
+<dt>alpha</dt>
+<dd>
+<p>Significance level (default 0.05).</p>
+</dd>
+<dt>d</dt>
+<dd>
+<p>Expected standardized mean difference for <code>plan_ttest()</code>.</p>
+</dd>
+<dt>team_size</dt>
+<dd>
+<p>For <code>plan_ttest()</code> and <code>plan_anova()</code>, when whole teams go into the
+groups together: how many people take part from each team, on average. The plan then
+counts teams, because members of one team resemble each other. <code>d</code> and <code>f</code> stay in
+standard deviations of single people.</p>
+</dd>
+<dt>icc1</dt>
+<dd>
+<p>Expected ICC(1), the share of the variance that lies between teams. For
+<code>plan_aggregation()</code>, and for <code>plan_ttest()</code> and <code>plan_anova()</code> with <code>team_size</code>.</p>
+</dd>
+<dt>f</dt>
+<dd>
+<p>Expected Cohen's f for <code>plan_anova()</code>.</p>
+</dd>
+<dt>predictors, groups, tails</dt>
+<dd>
+<p>Design-specific arguments (see the <code>plan_*</code>
+verbs).</p>
+</dd>
+<dt>r2</dt>
+<dd>
+<p>Expected model R-squared for <code>plan_regression()</code>.</p>
+</dd>
+<dt>test</dt>
+<dd>
+<p><code>"overall"</code> or <code>"single"</code> for <code>plan_regression()</code>.</p>
+</dd>
+<dt>delta_r2</dt>
+<dd>
+<p>Expected change in R-squared for <code>plan_moderation()</code>.</p>
+</dd>
+<dt>base_r2</dt>
+<dd>
+<p>R-squared of the model without the interaction, for
+<code>plan_moderation()</code>. The default is .13, Cohen's medium effect.</p>
+</dd>
+<dt>added</dt>
+<dd>
+<p>Number of terms that <code>plan_moderation()</code> tests together. The default,
+1, is an interaction with a number or with two groups. Use the number of groups
+less one for a moderator with more groups, and 3 for the curved terms of a
+response surface (see <code><a href="../../linnetio/reference/congruence.html">congruence()</a></code>).</p>
+</dd>
+<dt>target_icc2</dt>
+<dd>
+<p>Target reliability of team means for <code>plan_aggregation()</code>.</p>
+</dd>
+<dt>k</dt>
+<dd>
+<p>Raters per team for <code>plan_aggregation()</code>. Leave it out to find the team
+size that reaches <code>target_icc2</code>, or give it to see the ICC(2) it reaches.</p>
+</dd>
+<dt>teams</dt>
+<dd>
+<p>Number of teams for <code>plan_aggregation()</code>. Adds the total number
+of people to the plan.</p>
+</dd>
+<dt>design</dt>
+<dd>
+<p>One of <code>"correlation"</code>, <code>"t_test"</code>, <code>"anova"</code>, <code>"regression"</code>,
+<code>"moderation"</code>, <code>"team_aggregation"</code>.</p>
+</dd>
+<dt>effect</dt>
+<dd>
+<p>The effect size (number, or <code>"small"</code>/<code>"medium"</code>/<code>"large"</code>).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to the design verb (e.g. <code>icc1</code>, <code>target_icc2</code>, <code>base_r2</code>,
+<code>test</code>).</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_power</code> result object.
+</p>
+<h2 id="references">References</h2>
+<p>Cohen (1988); Champely (2020); Bliese (2000); Kish (1965).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">plan_study</span><span class="op">(</span><span class="st">"t_test"</span>, effect <span class="op">=</span> <span class="st">"medium"</span><span class="op">)</span>              <span class="co"># N for a medium effect</span></span>
+<span><span class="co">#&gt; ── Study plan: t-test ──────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Required sample: 128 people total (64 per group)</span></span>
+<span><span class="co">#&gt;   to detect d =  0.5 with 80% power (alpha 0.05, two-tailed).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   • exact n = 63.77 per group → round up to 64.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's effect-size categories are descriptive conventions.</span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Champely (2020). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">plan_study</span><span class="op">(</span><span class="st">"team_aggregation"</span>, icc1 <span class="op">=</span> <span class="fl">0.10</span>, target_icc2 <span class="op">=</span> <span class="fl">0.70</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Study plan: team aggregation ──────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Required raters: 21 raters per team</span></span>
+<span><span class="co">#&gt;   for target ICC(2) =  0.7 at ICC(1) =  0.1.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   • To reach ICC(2) = 0.70 at ICC(1) = 0.10 you need about 21 raters per team.</span></span>
+<span><span class="co">#&gt; Cite:  Bliese (2000); Shrout &amp; Fleiss (1979). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">plan_study</span><span class="op">(</span><span class="st">"t_test"</span>, effect <span class="op">=</span> <span class="fl">0.35</span>, team_size <span class="op">=</span> <span class="fl">10</span>, icc1 <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span>   <span class="co"># whole teams</span></span>
+<span><span class="co">#&gt; ── Study plan: t-test ──────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Required sample: 520 people total (26 teams per group)</span></span>
+<span><span class="co">#&gt;   to detect d = 0.35 with 80% power (alpha 0.05, two-tailed).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   • exact n = 25.34 teams per group → round up to 26.</span></span>
+<span><span class="co">#&gt;   • With 10 people from each team, that is 52 teams and 520 people.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's effect-size categories are descriptive conventions.</span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Champely (2020); Kish (1965). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

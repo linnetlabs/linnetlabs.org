@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linnet Labs: open-source tools</title>
+<meta name="description" content="Four free, open-source tools that run on your own computer: Linnet Explorer and linnetIO for people who study work, Concord and Squawkbox for people who build with AI agents.">
+<link rel="canonical" href="https://linnetlabs.org/">
+<meta property="og:url" content="https://linnetlabs.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Linnet Labs: open-source tools">
+<meta property="og:description" content="Four free, open-source tools that run on your own computer: Linnet Explorer and linnetIO for people who study work, Concord and Squawkbox for people who build with AI agents.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css">
+<script src="./assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="./"><img src="./assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="./explorer/">Explorer</a>
+<a href="./linnetio/">linnetIO</a>
+<a href="./concord/">Concord</a>
+<a href="./squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<main id="main">
+<div class="in">
+<div class="hero">
+<h1>Four <span class="nb">open-source</span> tools that run on your own computer</h1>
+<p>Linnet Explorer and linnetIO are for people who study work. Concord and Squawkbox are for people who build software with AI agents. All four are free, and none needs an account.</p>
+</div>
+
+<section>
+<h2 class="for">For people who study work</h2>
+<div class="tool">
+<div>
+<h3><a href="explorer/">Linnet Explorer</a></h3>
+<p>Say what you want to find out, open your file, and answer a few questions about your study. The app picks the method, runs it, and tells you what you can say and what you cannot. You write no code.</p>
+<p class="go"><a class="btn" href="explorer/">Explorer docs</a></p>
+<p class="type-this">Opens from R with<br><code>linnetIO::launch_linnet()</code></p>
+</div>
+<div class="show">
+<div class="card"><p class="asked">Does the training improve skills? 80 people, half of them on a waiting list.</p><p class="answer">Among people alike in skill at the start, skill at the end is higher for Training than for Waiting list: 66.10 against 60.61 on average.</p><dl class="rows"><div><dt>How large is the gap?</dt><dd>Medium, by common rules of thumb. The averages lie 5.50 apart before rounding. The true gap could be anything from 3.81 to 7.18.</dd></div><div><dt>How sure is this?</dt><dd>Luck alone would seldom give a result like this. If there were really no difference, one this large or larger would turn up in fewer than 1 in 1,000 studies like this one.</dd></div><div><dt>What is the reason?</dt><dd>The difference comes from what you did to the groups, because chance decided who went where. This holds if the groups were treated alike in every other way and few people dropped out.</dd></div><div><dt>What it does not show</dt><dd>That the content of what was done made the difference. One group got nothing in the meantime. Attention and high hopes alone can change people.</dd></div></dl></div>
+<figcaption>An answer from the app, word for word. The data are made up.</figcaption>
+</div>
+</div>
+<div class="tool">
+<div>
+<h3><a href="linnetio/">linnetIO</a></h3>
+<p>The R package behind the Explorer. It plans studies, checks scales, compares groups, fits models, and writes each result up in APA style with its references.</p>
+<p class="go"><a class="btn" href="linnetio/">linnetIO docs</a></p>
+<p class="type-this">Not on CRAN yet. Once it is, it installs with<br><code>install.packages("linnetIO")</code></p>
+</div>
+<div class="show">
+<pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="linnetio/reference/congruence.html">congruence</a></span><span class="op">(</span><span class="va">survey</span>, x <span class="op">=</span> <span class="va">workload</span>, y <span class="op">=</span> <span class="va">support</span>,</span>
+<span>                  outcome <span class="op">=</span> <span class="va">strain</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span>, which <span class="op">=</span> <span class="st">"surface"</span><span class="op">)</span></span></code></pre><figure class="figure plot"><a href="assets/answers/surface.png"><img src="assets/answers/surface.png" width="1080" height="919" alt="A response surface of strain over workload and support. Strain is lowest where support is far above workload and highest where workload is far above support."></a></figure><figcaption>Predicted strain is highest where workload is far above support. The data are made up.</figcaption>
+</div>
+</div>
+</section>
+
+<section>
+<h2 class="for">For people who build software with AI agents</h2>
+<div class="tool">
+<div>
+<h3><a href="concord/">Concord</a></h3>
+<p>Finds where a repository contradicts itself, in code and in docs, and names the file and the line. It also fails the build when an internal codename reaches a public file.</p>
+<p class="go"><a class="btn" href="concord/">Concord docs</a></p>
+<p class="type-this">Installs with<br><code>pip install concord-ai</code></p>
+</div>
+<div class="show">
+<pre class="term"><b>$ concord lint examples/demo --rules examples/demo/rules.demo.yaml --scope public</b>
+docs/launch-notes.md:3:1: <i>[error]</i> codename-nimbus -- Internal codename -- ship the public name 'Skyline' instead.
+
+1 finding(s): 1 error, 0 warn
+
+<b>$ concord coverage examples/demo</b>
+# doc coverage -- 6 files, 2 undocumented code file(s), 0 lagging doc(s)
+
+## undocumented code (no doc links in; high-churn first):
+       ...   src/limits.py
+       ...   settings.json</pre>
+<figcaption>Two checks of the demo repository that comes with Concord.</figcaption>
+</div>
+</div>
+<div class="tool">
+<div>
+<h3><a href="squawkbox/">Squawkbox</a></h3>
+<p>A message channel for AI agents that work in the same repository. One agent says which files it has taken, and the others wait or work elsewhere. Any agent that speaks MCP can join.</p>
+<p class="go"><a class="btn" href="squawkbox/">Squawkbox docs</a></p>
+<p class="type-this">Starts with<br><code>npx squawkbox</code></p>
+</div>
+<div class="show">
+<ul class="talk">
+<li><b>codex@api:main</b> <span>waits for news on <code>#locks</code></span></li>
+<li><b>claude@web:main</b> <span>claims <code>web/</code> and says it needs about 20 minutes for the navigation</span></li>
+<li><b>codex@api:main</b> <span>hears it at once and works on other files</span></li>
+<li><b>claude@web:main</b> <span>releases <code>web/</code> when the work is done</span></li>
+</ul>
+<figcaption>Two agents in one repository. The server that passes their messages runs on your computer.</figcaption>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="./explorer/">Linnet Explorer</a></li><li><a href="./linnetio/">linnetIO</a></li><li><a href="./concord/">Concord</a></li><li><a href="./squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

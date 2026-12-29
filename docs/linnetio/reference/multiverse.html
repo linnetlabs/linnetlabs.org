@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multiverse | linnetIO, Linnet Labs</title>
+<meta name="description" content="Compare results across analysis specifications. multiverse() fits a defined set of analysis specifications that vary operationalizations, covariates, or…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/multiverse.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/multiverse.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="multiverse | linnetIO, Linnet Labs">
+<meta property="og:description" content="Compare results across analysis specifications. multiverse() fits a defined set of analysis specifications that vary operationalizations, covariates, or…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">multiverse()</p>
+<h1>Compare results across analysis specifications</h1>
+
+<p><code><a href="../../linnetio/reference/multiverse.html">multiverse()</a></code> fits a defined set of analysis specifications that vary
+operationalizations, covariates, or subsets. It reports the distribution of
+the focal estimate across those specifications (Steegen et al., 2016;
+Simonsohn et al., 2020). Each additional choice multiplies the number of
+models, so specify only alternatives justified by the study question.
+Report the full distribution of estimates and the choices used to produce it.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">multiverse</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  controls <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  subsets <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_perm <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  max_specs <span class="op">=</span> <span class="fl">5000L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">y</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome, x</dt>
+<dd>
+<p>The outcome and the focal (numeric) predictor - bare column names.
+Give SEVERAL columns to treat them as alternative operationalizations of the
+same construct, e.g. <code>x = c(autonomy_self, autonomy_peer)</code>; each combination
+becomes its own specification.</p>
+</dd>
+<dt>controls</dt>
+<dd>
+<p>Optional covariates, each independently in or out (so
+<code>c("age", "tenure")</code> makes 4 control sets). Bare names or strings both work.
+Default none.</p>
+</dd>
+<dt>subsets</dt>
+<dd>
+<p>Named list of optional row filters, each a one-sided formula
+whose right side is a <em>keep</em> condition, e.g.
+<code>list(no_outliers = ~ abs(scale(x)) &lt; 3)</code>. <strong>Each filter is crossed in AND
+out</strong> - half the specifications keep those rows and half drop them; that
+cross is the point. The name is just a label shown in <code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code>. Default none.</p>
+</dd>
+<dt>n_perm</dt>
+<dd>
+<p>Permutations for the joint inference test (Simonsohn et al.,
+2020): is the whole curve more extreme than chance? Default 0 (skip - it is
+expensive: it re-runs the entire multiverse <code>n_perm</code> times). 500+ recommended
+when used.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level for each spec's CI and the significance count
+(default 0.95).</p>
+</dd>
+<dt>max_specs</dt>
+<dd>
+<p>Refuse to run more than this many specifications (default
+5000). Raise it deliberately.</p>
+</dd>
+<dt>seed</dt>
+<dd>
+<p>Optional integer seed for the permutation test (always recorded).</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop rows missing the active <code>y</code>/<code>x</code>/controls per spec (default TRUE).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>y</dt>
+<dd>
+<p>Deprecated alias for <code>outcome</code>; kept working for now.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_multiverse</code> result object.
+</p>
+<h2 id="references">References</h2>
+<p>Steegen et al. (2016); Simonsohn et al. (2020).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, tenure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu">multiverse</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, x <span class="op">=</span> <span class="va">x</span>, controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">tenure</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Specification sensitivity: x -&gt; y ───────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Summary: Same sign across specifications; 100% meet the p-value threshold in that direction</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Across 4 specifications:</span></span>
+<span><span class="co">#&gt;     focal effect (b)   median 0.380 across specs   range [0.376, 0.384]</span></span>
+<span><span class="co">#&gt;     significant        100% of specs, in the same (dominant) direction (p &lt; 0.05)</span></span>
+<span><span class="co">#&gt;     choices crossed    2 optional control(s)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Report text: Across 4 specifications, the x -&gt; y coefficient had a consistent sign (median b = 0.380, range [0.376, 0.384]). 100% met the p-value threshold in the same direction.</span></span>
+<span><span class="co">#&gt;   tidy(x) -&gt; one row per specification (the whole spec curve, unranked).</span></span>
+<span><span class="co">#&gt;   Report the distribution of estimates across the planned specifications.</span></span>
+<span><span class="co">#&gt; Cite:  Simonsohn et al. (2020); Steegen et al. (2016). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span>
+<span></span>
+<span><span class="co"># with an outlier exclusion crossed in/out, and the joint inference test:</span></span>
+<span><span class="fu">multiverse</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, x <span class="op">=</span> <span class="va">x</span>, controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">tenure</span><span class="op">)</span>,</span>
+<span>           subsets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>no_outliers <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>           n_perm <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Specification sensitivity: x -&gt; y ───────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Summary: Same sign across specifications; 100% meet the p-value threshold in that direction</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Across 8 specifications:</span></span>
+<span><span class="co">#&gt;     focal effect (b)   median 0.380 across specs   range [0.376, 0.384]</span></span>
+<span><span class="co">#&gt;     significant        100% of specs, in the same (dominant) direction (p &lt; 0.05)</span></span>
+<span><span class="co">#&gt;     choices crossed    2 optional control(s) + 1 subset(s)</span></span>
+<span><span class="co">#&gt;                        (each subset is ON in half the specs, OFF in the other half)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Joint permutation inference (200 permutations of x):</span></span>
+<span><span class="co">#&gt;     median effect          p = 0.005</span></span>
+<span><span class="co">#&gt;     share significant      p = 0.050</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Report text: Across 8 specifications, the x -&gt; y coefficient had a consistent sign (median b = 0.380, range [0.376, 0.384]). 100% met the p-value threshold in the same direction. A permutation test (200 shuffles) of the whole curve gave p = 0.005 for the median effect and p = 0.050 for the share significant.</span></span>
+<span><span class="co">#&gt;   tidy(x) -&gt; one row per specification (the whole spec curve, unranked).</span></span>
+<span><span class="co">#&gt;   Report the distribution of estimates across the planned specifications.</span></span>
+<span><span class="co">#&gt; Cite:  Simonsohn et al. (2020); Steegen et al. (2016). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

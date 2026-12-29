@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the local Explorer | Linnet Explorer, Linnet Labs</title>
+<meta name="description" content="Explorer is a Shiny interface to linnetIO. It runs on your computer and can work with the bundled synthetic examples or a file of your own. The app keeps…">
+<link rel="canonical" href="https://linnetlabs.org/explorer/guide.html">
+<meta property="og:url" content="https://linnetlabs.org/explorer/guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Use the local Explorer | Linnet Explorer, Linnet Labs">
+<meta property="og:description" content="Explorer is a Shiny interface to linnetIO. It runs on your computer and can work with the bundled synthetic examples or a file of your own. The app keeps…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/" aria-current="true">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Linnet Explorer: contents</summary><nav aria-label="Linnet Explorer"><ul><li><a href="../explorer/">Overview</a></li><li><a href="../explorer/guide.html" aria-current="page">Full guide</a><ul><li><a href="#start-the-app">Start the app</a></li><li><a href="#start-from-your-question">Start from your question</a></li><li><a href="#open-a-file">Open a file</a></li><li><a href="#prepare-the-data">Prepare the data</a></li><li><a href="#run-an-analysis">Run an analysis</a></li><li><a href="#draw-a-chart-or-plan-a-study">Draw a chart or plan a study</a></li><li><a href="#score-an-inventory">Score an inventory</a></li><li><a href="#keep-a-record-of-results">Keep a record of results</a></li></ul></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Use the local Explorer</h1>
+
+<p>Explorer is a Shiny interface to linnetIO. It runs on your computer and can work with the bundled synthetic examples or a file of your own. The app keeps the imported file separate from the working data you clean and analyze.</p>
+<h2 id="start-the-app">Start the app</h2>
+<p>Install ggplot2 once, then launch Explorer from an R session. The command occupies that session until you stop the app.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"ggplot2"</span><span class="op">)</span></span>
+<span><span class="fu">linnetIO</span><span class="fu">::</span><span class="fu"><a href="../linnetio/reference/launch_linnet.html">launch_linnet</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>If your data are already in R, give the data frame to the app:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">linnetIO</span><span class="fu">::</span><span class="fu"><a href="../linnetio/reference/launch_linnet.html">launch_linnet</a></span><span class="op">(</span><span class="va">survey</span><span class="op">)</span></span></code></pre></div>
+<p>You can try the app without importing a file. Choose <strong>Run example analysis</strong> on the first page to compare groups in the synthetic dataset. The result includes an effect estimate and interval, a figure, tables, checks of the assumptions, references, and the R code used by the app. The synthetic data do not describe real teams.</p>
+<h2 id="start-from-your-question">Start from your question</h2>
+<p><strong>Plan my analysis</strong>, first in the menu, is the place to begin when you are not sure which method you need. Type your question in your own words, or pick what you want to find out. The app then asks for your data and shows what it found in the file: which questions belong together as one measure, which of them are reversed, and which columns hold groups or numbers. Correct anything it got wrong. A few questions about your study follow, such as who took part and whether chance decided who went into which group. None of them asks for the name of a statistical test.</p>
+<p>Two kinds of questions need a decision from you. In a knowledge test, the app finds which answers were right and counts them. Where people could tick several answers, it asks whether each answer should get a column with yes and no, or whether you only want to know how many each person ticked. The app also speaks up when the questions behind one score fall into two groups that hardly go together, and offers to make two scores of them.</p>
+<p>Your answers lead to a plan with these stages:</p>
+<ul><li>
+<strong>Get your data ready</strong> lists the repairs the file needs, such as a code that stands for a missing answer or a row that was pasted twice. Leave out any that you do not want.</li>
+<li>
+<strong>Check your measures</strong> looks at reliability before it adds up a score, and at agreement before it averages the members of a team.</li>
+<li>
+<strong>Look at your data</strong> describes the people and draws the scores.</li>
+<li>
+<strong>Answer your question</strong> runs the main analysis and reports how large the effect is, with its interval. Its figure shows the data behind the answer, such as a scatterplot for every pair of scores.</li>
+<li>
+<strong>Check the answer</strong> goes through the assumptions, compares the result with a second method, and says how small an effect your sample could have shown.</li>
+<li>
+<strong>Write it up</strong> separates what you can say from what you cannot. You can then download a one-page summary for people outside the field, a results section, or the draft of a whole paper, each as a Word file or a web page. The paper names the source of every method it uses.</li>
+</ul><p>Do the steps one at a time or all at once. Each one says why it is there, and each result starts with a plain answer and explains its numbers. The steps use the same functions as the rest of the package: open any result on the <strong>Analyze</strong> page to see its settings and its R code.</p>
+<p>Many studies measure more than one result. <strong>Ask the same about</strong> another score, and the plan runs again with your other answers in place. The page shows the answers side by side and says how often luck alone would make at least one of them clear. Each document then covers all the scores, the unclear ones too.</p>
+<p>Groups that formed by themselves can differ in more than one way. If the file says how old people are or how long they have been in the job, the plan offers to compare the groups once more with that taken into account.</p>
+<p>The plan follows the design of your study. An outcome with one value for a whole team is analyzed with one row for each team, and once more without the teams whose members do not agree. An outcome with two answers, such as staying or quitting, becomes a percentage for each team when everyone in a team shares the other things in the question. Where a test can only count people one by one, the plan says so and calls a clear result a hint. Groups that formed by themselves are not described as a cause, and a question that came up while you were looking at the data is reported as an idea for a new study.</p>
+<p>A plan about hiring compares the hiring rates of every group you name, and the scores of those groups. If your file says how people did on the job later, the plan shows whether each score predicts it and what each one adds to the others.</p>
+<p>You can also plan before you have any data. Choose that you still have to collect them, and say what you will record. The plan then tells you what such a study can show and what it cannot, how many people you need, and what to settle before you start. If you know how many people or teams you can get, type that number: the page tells you what a study of that size would find, and the study plan goes by it. For what you want to ask people, the plan names published questionnaires with their references, and the search lists them all by topic. You end up with a study plan for Word, usually one or two pages long, and an empty data file with the right columns. Where chance decides who gets what, the draw is already in that file, for single people or for whole teams.</p>
+<p><strong>Plan another question</strong> keeps your file and what you said about it. The results you have go into the workbook first.</p>
+<p>The app proposes and you decide. It cannot know how you chose the people, what the questions mean, or whether a method suits your field. Read the reasons it gives, and ask your teacher or supervisor about any step you cannot explain. Words in [square brackets] in the documents are for you to fill in.</p>
+<h2 id="open-a-file">Open a file</h2>
+<p>Explorer reads Excel workbooks (<code>.xlsx</code>), CSV and other delimited text, and SPSS data files (<code>.sav</code>). Choose a file or drop it on the first page. You can also paste cells from a spreadsheet, or type the data in. Variable labels and value labels from SPSS are kept, and the extra header rows of a Qualtrics or SurveyMonkey export become variable labels.</p>
+<p>Files from an office or an online form are seldom tidy. The app looks for the table inside the file and leaves out titles above it and averages or sources below it. It fills merged cells and takes marks such as “NA” or “n/a” as blank. Typed answers such as “28 years” or “about 30” become numbers, and an answer that gives no clear number stays blank. Each of these leaves a note, on the <strong>Data</strong> page and in the first step of a plan, so that you can compare it with your file. A number far above all the others stays in the data, and the plan asks you about it.</p>
+<p>The <strong>Data</strong> page has four views:</p>
+<ul><li>
+<strong>Grid</strong> shows the data. Click a cell and type to change it.</li>
+<li>
+<strong>Variables</strong> lists each column with its label and type.</li>
+<li>
+<strong>Checks</strong> points out missing values, repeated rows, and similar problems, and suggests a fix where it has one.</li>
+<li>
+<strong>History</strong> lists every change you made.</li>
+</ul><p>Look through the checks before running an analysis. The app guesses variable roles from names and values; you decide which columns actually answer your question.</p>
+<h2 id="prepare-the-data">Prepare the data</h2>
+<p>The panel beside the grid holds the steps for preparing data. You can score a scale, compute or recode a variable, reverse items, group values into ranges, turn answers such as “Agree” into numbers, split answers that people ticked, set missing values, keep some rows, or average within teams. The app shows what a step would change before you apply it.</p>
+<p>Some files hold several rows for each person, for example one for each time they were asked. Most tests take every row as a different person, and then they too often report a difference that is not there. <strong>One row per person</strong> puts the rows side by side, so that each time gets its own column. The plan asks you about such a file, and a result from one carries a warning.</p>
+<p>Steps act only on the working copy. Once you have changed something, switch between <strong>Working data</strong> and <strong>Original</strong> to compare the two. You can undo any step. <strong>Download</strong> gives you the working data as a CSV file and the steps as an R script. Put the script and your original file in the working directory, then run it:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"data-steps.R"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">working_data</span><span class="op">)</span></span></code></pre></div>
+<p>The script reads the file the way the app did and repeats your steps in the same order. Keep the original file, the script, and the package version with your analysis.</p>
+<h2 id="run-an-analysis">Run an analysis</h2>
+<p>On the <strong>Analyze</strong> page, <strong>Guided</strong> starts from thirteen common questions. <strong>Advanced</strong> lists every method with all its settings and gives the SPSS name beside it. Press Ctrl K anywhere to search for a method, a data step, a chart, or a variable. The search knows the SPSS and Minitab names, forgives a misspelling, and says so when Explorer lacks a method. It explains a word such as “p value” when you type it. Type a whole question and it opens a plan.</p>
+<p>Choose the variables and the result follows. When the data behind it still need a repair, the result says so and offers a button. An average over the code 999 is wrong, and so is a scale score when a reversed question was left as it was.</p>
+<p>Slower methods wait for you to press <strong>Run analysis</strong>. Both modes use the current working dataset. When that dataset changes, quick analyses run again and slow ones are marked as out of date, so an earlier estimate cannot be mistaken for an analysis of the new data.</p>
+<p>Check the table and method notes before reporting a result. <strong>What the numbers mean</strong>, below the write-up, explains each number in plain words. Further down, open <strong>R code</strong> for the call that produced it, <strong>References</strong> for the papers behind the method, and <strong>Full print-out</strong> for the package’s printed result. <strong>Copy</strong> puts the write-up on the clipboard. <strong>Download</strong> saves it as a Word, HTML, or Markdown file, and saves the figure, the table, or the citations by themselves. The on-screen table is rounded for display; the CSV file is not. For resampling, record the seed and number of draws shown in the R code. Increase the number of draws when a more precise estimate is needed.</p>
+<p><strong>Workflows</strong> lists suggested analysis sequences for scale building, group comparisons, team surveys, model choice, and selection studies. Each step links to a method in Guided or Advanced. Check the method requirements and study design before running it. Opening a workflow does not run analyses.</p>
+<h2 id="draw-a-chart-or-plan-a-study">Draw a chart or plan a study</h2>
+<p><strong>Charts</strong> draws histograms, bar charts, box plots, means with intervals, change over time, scatterplots, and normal Q-Q plots of the working data.</p>
+<p><strong>Sample size</strong> uses illustrative starting values. Replace the effect size and other assumptions with evidence from your topic or a smallest effect of interest. Choose whether to find the sample size, the power, or the smallest effect you could detect. When whole teams go into the groups, give the size of a team and how much its members resemble each other, because a team of ten adds less than ten separate people would.</p>
+<h2 id="score-an-inventory">Score an inventory</h2>
+<p><strong>Personality</strong> scores a separate IPIP-NEO-120 dataset. Its file needs item columns named <code>1</code> through <code>120</code>, one row per respondent, and optionally an identifier column. Check the response scale and warnings before scoring. Outputs are raw facet and domain means; the bundled example cannot serve as a norm group. The <a href="../linnetio/guides/ipip-scoring.html">IPIP scoring article</a> covers missing answers and reporting choices in more detail.</p>
+<h2 id="keep-a-record-of-results">Keep a record of results</h2>
+<p>Use <strong>Add to workbook</strong> on a result. The Workbook keeps a snapshot of the result, its source and row count, applied cleaning steps, R call, table, and method references. You can reorder results, rename them, and add notes. Export them as one Word document, a web page, Markdown, a BibTeX file, or an R script that repeats every analysis.</p>
+<p><strong>Save project</strong> keeps the data, the steps, your plan, and the workbook in one file that Explorer can open again. Nothing is saved unless you ask, so save the project or export the workbook before you close the app.</p>
+<p>Analysis happens in the local R process, and the interface uses fonts bundled with the package. No upload service is involved. <code><a href="../linnetio/reference/download_ipip_neo.html">download_ipip_neo()</a></code> is a separate command that fetches a public response corpus only when you call it.</p>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

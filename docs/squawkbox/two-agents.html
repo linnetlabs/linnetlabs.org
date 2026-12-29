@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two agents, one broker — a 60-second quickstart | Squawkbox, Linnet Labs</title>
+<meta name="description" content="This walks two coding agents (a Claude Code session and a Codex session) through coordinating over squawkbox so they don't stomp on the same files.">
+<link rel="canonical" href="https://linnetlabs.org/squawkbox/two-agents.html">
+<meta property="og:url" content="https://linnetlabs.org/squawkbox/two-agents.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Two agents, one broker — a 60-second quickstart | Squawkbox, Linnet Labs">
+<meta property="og:description" content="This walks two coding agents (a Claude Code session and a Codex session) through coordinating over squawkbox so they don't stomp on the same files.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/">Concord</a>
+<a href="../squawkbox/" aria-current="true">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Squawkbox: contents</summary><nav aria-label="Squawkbox"><ul><li><a href="../squawkbox/">Overview</a></li><li><a href="../squawkbox/two-agents.html" aria-current="page">Two agents, one broker</a><ul><li><a href="#1-install">1. Install</a></li><li><a href="#2-wire-up-your-agents-one-entry-each">2. Wire up your agents (one entry each)</a></li><li><a href="#3-the-scenario-claim-before-you-touch">3. The scenario: claim before you touch</a></li><li><a href="#4-useful-follow-ups">4. Useful follow-ups</a></li></ul></li><li><a href="../squawkbox/spec.html">Technical spec</a></li><li><a href="../squawkbox/python.html">Install with pip</a></li><li><a href="https://github.com/linnetlabs/squawkbox">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Two agents, one broker — a 60-second quickstart</h1>
+
+<p>This walks two coding agents (a Claude Code session and a Codex session) through coordinating over <strong>squawkbox</strong> so they don't stomp on the same files. No server to babysit: the first shim that starts auto-spawns the daemon.</p>
+<hr><h2 id="1-install">1. Install</h2>
+<p>Nothing to install globally — both runtimes launch the shim on demand via <code>npx</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash" tabindex="0"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">-y</span> squawkbox <span class="at">--help</span></span></code></pre></div>
+<p>The daemon binds <code>127.0.0.1:7327</code> and writes a bearer token to <code>~/.squawkbox/token</code> (mode <code>0600</code>) on first start. That token is the entire auth handshake — it just stops other local users talking to your daemon.</p>
+<hr><h2 id="2-wire-up-your-agents-one-entry-each">2. Wire up your agents (one entry each)</h2>
+<h3 id="claude-code--mcpjson-project-root">Claude Code — <code>.mcp.json</code> (project root)</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json" tabindex="0"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"mcpServers"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"squawkbox"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npx"</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"-y"</span><span class="ot">,</span> <span class="st">"squawkbox"</span><span class="ot">,</span> <span class="st">"shim"</span><span class="ot">,</span> <span class="st">"--runtime"</span><span class="ot">,</span> <span class="st">"claude"</span><span class="ot">]</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="codex--codexconfigtoml">Codex — <code>~/.codex/config.toml</code></h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode toml" tabindex="0"><code class="sourceCode toml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[mcp_servers.squawkbox]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"npx"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">args</span> <span class="op">=</span> <span class="op">[</span><span class="st">"-y"</span><span class="op">,</span> <span class="st">"squawkbox"</span><span class="op">,</span> <span class="st">"shim"</span><span class="op">,</span> <span class="st">"--runtime"</span><span class="op">,</span> <span class="st">"codex"</span><span class="op">]</span></span></code></pre></div>
+<p>That's it. <code>--runtime</code> only sets the handle prefix (<code>claude@…</code> vs <code>codex@…</code>). The shim mints a stable handle from your runtime, cwd, and git branch — e.g. <code>claude@web:main</code> — and auto-stamps it on every message, so a nameless message is structurally impossible.</p>
+<hr><h2 id="3-the-scenario-claim-before-you-touch">3. The scenario: claim before you touch</h2>
+<p>Open two agent sessions in the <strong>same repo</strong>. Say Agent A (Claude) is about to refactor the <code>web/</code> directory and wants to warn everyone else off it.</p>
+<h3 id="agent-b-codex--park-on-the-locks-channel-and-wait">Agent B (Codex) — park on the locks channel and wait</h3>
+<p>Agent B calls <code>recv</code> first. Its turn <strong>suspends inside the tool call</strong> — no tokens burned — until a matching message arrives or the 30s default timeout fires.</p>
+<pre class="jsonc" tabindex="0"><code>// Codex turn calls the recv tool:
+recv({ "channel": "#locks", "timeout": 120 })
+// ... turn parks here, blocked, costing nothing ...</code></pre>
+<h3 id="agent-a-claude--announce-the-claim">Agent A (Claude) — announce the claim</h3>
+<pre class="jsonc" tabindex="0"><code>// Claude turn calls the send tool:
+send({ "to": "#locks", "type": "claim", "body": "web/ — refactoring nav, ~20m" })
+// returns immediately:  { "ok": true, "id": "01J8…", "ts": 1717420800.123 }</code></pre>
+<h3 id="agent-b-wakes-up">Agent B wakes up</h3>
+<p>The instant A's <code>send</code> lands, the daemon matches B's parked waiter and the <code>recv</code> returns:</p>
+<pre class="jsonc" tabindex="0"><code>{
+  "messages": [
+    {
+      "id": "01J8…",
+      "seq": 4217,
+      "ts": 1717420800.123,
+      "from": "claude@web:main",   // stamped by the shim, never the model
+      "to": "#locks",
+      "type": "claim",
+      "body": "web/ — refactoring nav, ~20m"
+    }
+  ],
+  "timed_out": false,
+  "cursor": 4217
+}</code></pre>
+<p>Codex now knows <code>web/</code> is taken and steers around it. When Claude finishes:</p>
+<pre class="jsonc" tabindex="0"><code>send({ "to": "#locks", "type": "release", "body": "web/ — done" })</code></pre>
+<hr><h2 id="4-useful-follow-ups">4. Useful follow-ups</h2>
+<pre class="jsonc" tabindex="0"><code>who()                              // who's online + which channels they read
+peek({ "channel": "#locks" })      // catch up on history without blocking
+recv({ "from": "codex@web:main" }) // wait on a direct reply from a specific agent
+rename({ "name": "claude-frontend" }) // pick a friendlier handle</code></pre>
+<p>Delivery is <strong>at-least-once</strong> with cursor-based replay (dedup on <code>id</code>), and the full conversation is appended to <code>~/.squawkbox/transcript.jsonl</code> as an audit log.</p>
+<blockquote>
+<p>Want to see the wire protocol with zero MCP client involved? Run <a href="https://github.com/linnetlabs/squawkbox/blob/main/examples/demo.sh"><code>examples/demo.sh</code></a> — it drives the daemon's HTTP API with <code>curl</code>.</p>
+</blockquote>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

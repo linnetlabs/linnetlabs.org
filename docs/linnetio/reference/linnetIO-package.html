@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linnetIO | linnetIO, Linnet Labs</title>
+<meta name="description" content="linnetIO: Analysis Tools for Industrial and Organizational Psychology. Tools for common analyses in industrial-organizational psychology and psychometrics.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/linnetIO-package.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/linnetIO-package.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="linnetIO | linnetIO, Linnet Labs">
+<meta property="og:description" content="linnetIO: Analysis Tools for Industrial and Organizational Psychology. Tools for common analyses in industrial-organizational psychology and psychometrics.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">linnetIO</p>
+<h1>linnetIO: Analysis Tools for Industrial and Organizational Psychology</h1>
+
+<p>Tools for common analyses in industrial-organizational psychology and psychometrics. Functions cover sample-size planning, scale reliability and dimensionality, exploratory and confirmatory factor analysis, descriptive tables, group comparisons, analysis of variance, rank tests, correlation, linear and logistic regression, mediation, moderation, resampling, meta-analysis, and personnel-selection decisions. They also cover response-surface analysis as in Edwards and Parry (1993) <a href="https://doi.org/10.2307/256822">doi:10.2307/256822</a>, within-team agreement as in James, Demaree and Wolf (1984) <a href="https://doi.org/10.1037/0021-9010.69.1.85">doi:10.1037/0021-9010.69.1.85</a>, and multiverse analysis as in Steegen, Tuerlinckx, Gelman and Vanpaemel (2016) <a href="https://doi.org/10.1177/1745691616658637">doi:10.1177/1745691616658637</a>. The package scores the public-domain IPIP-NEO-120 inventory of Johnson (2014) <a href="https://doi.org/10.1016/j.jrp.2014.05.003">doi:10.1016/j.jrp.2014.05.003</a>. Results print a plain summary, expose structured values, and can be written up in American Psychological Association style with their assumption checks. A citation registry records the methods used during a session. A local 'shiny' app, the Explorer, provides a point-and-click interface. Optional packages support selected analyses and plots.
+</p>
+
+
+
+<h2 id="start-here">Start here</h2>
+<p>Run <code><a href="../../linnetio/guides/linnetIO.html">vignette("linnetIO", package = "linnetIO")</a></code> for a worked study.
+<code><a href="../../linnetio/guides/team-agreement.html">vignette("team-agreement", package = "linnetIO")</a></code> explains aggregation;
+<code><a href="../../linnetio/guides/inference.html">vignette("inference", package = "linnetIO")</a></code> covers intervals and
+resampling. <code><a href="../../linnetio/guides/response-surface.html">vignette("response-surface", package = "linnetIO")</a></code> and
+<code><a href="../../linnetio/guides/ipip-scoring.html">vignette("ipip-scoring", package = "linnetIO")</a></code> cover two specialized
+workflows. Use <code><a href="../../linnetio/reference/plan_study.html">plan_study()</a></code> for sample-size questions, <code><a href="../../linnetio/reference/reliability.html">reliability()</a></code>
+for scale consistency, <code><a href="../../linnetio/reference/compare_groups.html">compare_groups()</a></code> for a two-group effect, and
+<code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> for ratings nested in teams.
+</p>
+<h2 id="results-and-citations">Results and citations</h2>
+<p>Analysis results print a readable summary. Many provide <code><a href="https://generics.r-lib.org/reference/tidy.html">generics::tidy()</a></code>
+and <code><a href="https://generics.r-lib.org/reference/glance.html">generics::glance()</a></code> methods for estimates and one-row summaries.
+<code><a href="../../linnetio/reference/linnet_citations.html">linnet_citations()</a></code> collects references for methods used in the session.
+Check those references against the methods reported in a manuscript.
+</p>
+<h2 id="package-options">Package options</h2>
+<dl><dt><code>linnetIO.cite</code></dt>
+<dd>
+<p>Controls on-use method citation messages:
+<code>TRUE</code> (default) announces a reference once per session,
+<code>"interactive"</code> announces only in an interactive session, and <code>FALSE</code>
+suppresses announcements. References are still recorded for
+<code><a href="../../linnetio/reference/linnet_citations.html">linnet_citations()</a></code>.</p>
+</dd>
+<dt><code>linnetIO.figure_citation</code></dt>
+<dd>
+<p>Whether plots print the scholarly
+method citation in their caption. Default <code>TRUE</code>. Set
+<code>options(linnetIO.figure_citation = FALSE)</code> to omit it. Plot methods may
+also accept a <code>caption</code> or <code>citation</code> argument for individual figures.</p>
+</dd>
+</dl>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gg_star_dotplot | linnetIO, Linnet Labs</title>
+<meta name="description" content="Cartesian dotplot companion to gg_star() (the undistorted view).">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/gg_star_dotplot.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/gg_star_dotplot.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="gg_star_dotplot | linnetIO, Linnet Labs">
+<meta property="og:description" content="Cartesian dotplot companion to gg_star() (the undistorted view).">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">gg_star_dotplot()</p>
+<h1>Cartesian dotplot companion to gg_star() (the undistorted view)</h1>
+
+<p>A Cartesian view of the same profile data: a dotplot with one row per
+variable, a <strong>point at each value</strong>, a <strong>reference rule</strong>, and an optional
+norm band. Use this when
+readers need to read values accurately or compare many variables.
+The radial <code><a href="../../linnetio/reference/gg_star.html">gg_star()</a></code> helps reveal the overall profile; this plot is for
+measurement. Same input shapes and arguments as <code><a href="gg_star.html">gg_star()</a></code>.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">gg_star_dotplot</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  profile_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  band <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  band_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  limits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dark <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  point_size <span class="op">=</span> <span class="fl">2.8</span>,</span>
+<span>  order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"input"</span>, <span class="st">"value"</span>, <span class="st">"alpha"</span><span class="op">)</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  citation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Each point is a value;"</span>, <span class="st">"the rule on each row is the reference;"</span>,</span>
+<span>    <span class="st">"the band is defined in the legend."</span><span class="op">)</span>,</span>
+<span>  base_size <span class="op">=</span> <span class="fl">11</span>,</span>
+<span>  width_in <span class="op">=</span> <span class="fl">7.5</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A profile to plot. One of: a <strong>named numeric vector</strong> (names
+become the spokes, one profile); a <strong>wide</strong> data frame / matrix / tibble
+with numeric variable columns (one row per profile; name profiles via
+<code>profile_col</code>); or an <strong>already-long</strong> data frame with columns <code>variable</code>,
+<code>value</code>, and optionally <code>profile</code>.</p>
+</dd>
+<dt>profile_col</dt>
+<dd>
+<p>For wide input, the optional name of a column holding
+profile labels. Ignored for the other input shapes.</p>
+</dd>
+<dt>reference</dt>
+<dd>
+<p>Optional context anchor drawn as a reference mark on each
+spoke, such as a population mean or agreement threshold. One of: a
+single number (same anchor on every spoke); a named or length-matched
+numeric vector (per-variable anchor); or a data frame with <code>variable</code> /
+<code>value</code>. The context is anchored <strong>here</strong>, never at the data midpoint.
+Defaults to <code>NULL</code>.</p>
+</dd>
+<dt>band</dt>
+<dd>
+<p>Optional norm-band ribbon shown behind each spoke as "measured in
+context". A length-2 numeric <code>c(low, high)</code> (same band on every spoke) or a
+data frame with <code>variable</code>, <code>low</code>, <code>high</code>. <strong>Its statistical meaning is not
+assumed</strong> - declare it via <code>band_label</code> (e.g. "middle 50% of the
+population", "plus or minus 1 SD"); an undefined band implies false
+precision.</p>
+</dd>
+<dt>band_label</dt>
+<dd>
+<p>Plain-language description of what <code>band</code> represents; shown
+in the legend. Required (warned) whenever <code>band</code> is supplied.</p>
+</dd>
+<dt>limits</dt>
+<dd>
+<p>Length-2 numeric radial scale limits <code>c(min, max)</code>. Defaults to
+a padded range of the data, reference and band combined. Set explicitly to
+keep small multiples and repeated figures comparable.</p>
+</dd>
+<dt>dark</dt>
+<dd>
+<p>Use the opt-in dark variant of <code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>? Defaults to
+<code>FALSE</code> - clean is the default and dark is never automatic.</p>
+</dd>
+<dt>point_size</dt>
+<dd>
+<p>Point size for profile values. Defaults to <code>2.8</code>.</p>
+</dd>
+<dt>order</dt>
+<dd>
+<p>Spoke ordering: <code>"input"</code> (keep input order; default), <code>"value"</code>
+(order by the first profile's value) or <code>"alpha"</code>.</p>
+</dd>
+<dt>title, subtitle</dt>
+<dd>
+<p>Optional plot title / subtitle. Plain language, please.</p>
+</dd>
+<dt>citation</dt>
+<dd>
+<p>Caption (mono, muted) - a citation line, <strong>never a
+watermark</strong>: the package never stamps its own name on a figure. Defaults to a
+short line explaining the marks (no tool branding); pass your own method
+citation, or <code>NULL</code> to omit. (Method citations on the other plots can be
+switched off globally with <code>options(linnetIO.figure_citation = FALSE)</code>.)</p>
+</dd>
+<dt>base_size</dt>
+<dd>
+<p>Base font size in points. Defaults to <code>11</code> (journal scale).</p>
+</dd>
+<dt>width_in</dt>
+<dd>
+<p>Intended rendered canvas width in inches. Used only to wrap
+the title, subtitle and citation caption to the panel width (via base-R
+<code>strwrap</code>; <code>ggtext</code> is not a dependency) so long honesty copy and the
+attribution line never clip off the canvas. Match it to the <code>width</code> you pass
+to <a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggplot2::ggsave</a>. Defaults to <code>7.5</code> (the canonical single-panel canvas).</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot2::ggplot</a> object (Cartesian).
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/gg_star.html">gg_star()</a></code> for the signature radial view.
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span> <span class="va">profile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>Warmth <span class="op">=</span> <span class="fl">3.9</span>, Assertiveness <span class="op">=</span> <span class="fl">4.4</span>, Cooperation <span class="op">=</span> <span class="fl">2.8</span>,</span>
+<span>       Orderliness <span class="op">=</span> <span class="fl">4.1</span>, Imagination <span class="op">=</span> <span class="fl">3.2</span>, Trust <span class="op">=</span> <span class="fl">3.6</span><span class="op">)</span></span>
+<span> <span class="va">dot_plot</span> <span class="op">&lt;-</span> <span class="fu">gg_star_dotplot</span><span class="op">(</span><span class="va">profile</span>, reference <span class="op">=</span> <span class="fl">3.5</span>, band <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2.8</span>, <span class="fl">4.2</span><span class="op">)</span>,</span>
+<span>         band_label <span class="op">=</span> <span class="st">"middle 50% of the population"</span>,</span>
+<span>         limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, order <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">dot_plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-gg_star_dotplot-unnamed-chunk-4-1.png"><img src="ref-gg_star_dotplot-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

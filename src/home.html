@@ -1,0 +1,76 @@
+<div class="in">
+<div class="hero">
+<h1>Four <span class="nb">open-source</span> tools that run on your own computer</h1>
+<p>Linnet Explorer and linnetIO are for people who study work. Concord and Squawkbox are for people who build software with AI agents. All four are free, and none needs an account.</p>
+</div>
+
+<section>
+<h2 class="for">For people who study work</h2>
+<div class="tool">
+<div>
+<h3><a href="explorer/">Linnet Explorer</a></h3>
+<p>Say what you want to find out, open your file, and answer a few questions about your study. The app picks the method, runs it, and tells you what you can say and what you cannot. You write no code.</p>
+<p class="go"><a class="btn" href="explorer/">Explorer docs</a></p>
+<p class="type-this">Opens from R with<br><code>linnetIO::launch_linnet()</code></p>
+</div>
+<div class="show">
+{{card}}
+<figcaption>An answer from the app, word for word. The data are made up.</figcaption>
+</div>
+</div>
+<div class="tool">
+<div>
+<h3><a href="linnetio/">linnetIO</a></h3>
+<p>The R package behind the Explorer. It plans studies, checks scales, compares groups, fits models, and writes each result up in APA style with its references.</p>
+<p class="go"><a class="btn" href="linnetio/">linnetIO docs</a></p>
+<p class="type-this">{{get}}</p>
+</div>
+<div class="show">
+{{surface}}
+</div>
+</div>
+</section>
+
+<section>
+<h2 class="for">For people who build software with AI agents</h2>
+<div class="tool">
+<div>
+<h3><a href="concord/">Concord</a></h3>
+<p>Finds where a repository contradicts itself, in code and in docs, and names the file and the line. It also fails the build when an internal codename reaches a public file.</p>
+<p class="go"><a class="btn" href="concord/">Concord docs</a></p>
+<p class="type-this">Installs with<br><code>pip install concord-ai</code></p>
+</div>
+<div class="show">
+<pre class="term"><b>$ concord lint examples/demo --rules examples/demo/rules.demo.yaml --scope public</b>
+docs/launch-notes.md:3:1: <i>[error]</i> codename-nimbus -- Internal codename -- ship the public name 'Skyline' instead.
+
+1 finding(s): 1 error, 0 warn
+
+<b>$ concord coverage examples/demo</b>
+# doc coverage -- 6 files, 2 undocumented code file(s), 0 lagging doc(s)
+
+## undocumented code (no doc links in; high-churn first):
+       ...   src/limits.py
+       ...   settings.json</pre>
+<figcaption>Two checks of the demo repository that comes with Concord.</figcaption>
+</div>
+</div>
+<div class="tool">
+<div>
+<h3><a href="squawkbox/">Squawkbox</a></h3>
+<p>A message channel for AI agents that work in the same repository. One agent says which files it has taken, and the others wait or work elsewhere. Any agent that speaks MCP can join.</p>
+<p class="go"><a class="btn" href="squawkbox/">Squawkbox docs</a></p>
+<p class="type-this">Starts with<br><code>npx squawkbox</code></p>
+</div>
+<div class="show">
+<ul class="talk">
+<li><b>codex@api:main</b> <span>waits for news on <code>#locks</code></span></li>
+<li><b>claude@web:main</b> <span>claims <code>web/</code> and says it needs about 20 minutes for the navigation</span></li>
+<li><b>codex@api:main</b> <span>hears it at once and works on other files</span></li>
+<li><b>claude@web:main</b> <span>releases <code>web/</code> when the work is done</span></li>
+</ul>
+<figcaption>Two agents in one repository. The server that passes their messages runs on your computer.</figcaption>
+</div>
+</div>
+</section>
+</div>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>t_test | linnetIO, Linnet Labs</title>
+<meta name="description" content="Run a one-sample, two-group, or paired t-test. Leave group and pair empty to test one mean against mu. Give group to compare two separate groups (Welch's…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/t_test.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/t_test.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="t_test | linnetIO, Linnet Labs">
+<meta property="og:description" content="Run a one-sample, two-group, or paired t-test. Leave group and pair empty to test one mean against mu. Give group to compare two separate groups (Welch's…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">t_test()</p>
+<h1>Run a one-sample, two-group, or paired t-test</h1>
+
+<p>Leave <code>group</code> and <code>pair</code> empty to test one mean against <code>mu</code>. Give <code>group</code> to
+compare two separate groups (Welch's test by default). For the same people
+measured twice, name the second column in <code>pair</code> when the data are wide, or
+use <code>group</code>, <code>paired = TRUE</code>, and <code>id</code> when they are long.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">t_test</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mu <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  var_equal <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  pair <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>Numeric outcome column.</p>
+</dd>
+<dt>group</dt>
+<dd>
+<p>Optional two-level grouping column. Omit for a one-sample test.</p>
+</dd>
+<dt>mu</dt>
+<dd>
+<p>The value tested against: a mean for one sample, or a difference in
+means for two groups or pairs. The default of 0 asks whether the means differ
+at all.</p>
+</dd>
+<dt>var_equal</dt>
+<dd>
+<p>Use Student's pooled-variance test for two groups.</p>
+</dd>
+<dt>paired</dt>
+<dd>
+<p>Set <code>TRUE</code> with <code>group</code> and <code>id</code> for a paired test on long data.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop incomplete rows before testing.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to <code><a href="https://rdrr.io/r/stats/t.test.html">stats::t.test()</a></code>. <code>alternative = "greater"</code> asks for a
+one-tailed test that the second group (or <code>outcome</code>) is higher than the first
+(or <code>pair</code>), and <code>"less"</code> that it is lower.</p>
+</dd>
+<dt>pair</dt>
+<dd>
+<p>Optional second numeric column from the same people, for a paired
+test on wide data (for example, <code>outcome = after, pair = before</code>).</p>
+</dd>
+<dt>id</dt>
+<dd>
+<p>Column that identifies each person, for a paired test on long data.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_t_test</code> object.
+</p>
+<h2 id="details">Details</h2>
+<p>The estimate is the second group minus the first, or <code>outcome</code> minus <code>pair</code>.
+The result also carries a standardized effect size: Cohen's d from the pooled
+standard deviation for separate groups, and the mean difference divided by
+the standard deviation of the differences (<code>dz</code>) for one-sample and paired
+tests.
+</p>
+
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">t_test</span><span class="op">(</span><span class="va">mtcars</span>, outcome <span class="op">=</span> <span class="va">mpg</span>, group <span class="op">=</span> <span class="va">am</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Welch Two Sample t-test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   1 - 0: mean difference = 7.245, t = 3.767, p = 0.00137</span></span>
+<span><span class="co">#&gt;   95% CI [3.210, 11.280]</span></span>
+<span><span class="co">#&gt;   Cohen's d = 1.48, 95% CI [0.65, 2.30]</span></span>
+<span><span class="fu">t_test</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       outcome <span class="op">=</span> <span class="va">after</span>, pair <span class="op">=</span> <span class="va">before</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Paired t-test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   after - before: mean difference = 1.500, t = 5.196, p = 0.0138</span></span>
+<span><span class="co">#&gt;   95% CI [0.581, 2.419]</span></span>
+<span><span class="co">#&gt;   Cohen's dz = 2.60, 95% CI [0.40, 4.78]</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

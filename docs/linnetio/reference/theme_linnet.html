@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theme_linnet | linnetIO, Linnet Labs</title>
+<meta name="description" content="The linnetIO theme (clean, the default). The clean, light, publication-flavoured ggplot2 theme that every linnetIO figure inherits: charcoal ink on a…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/theme_linnet.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/theme_linnet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="theme_linnet | linnetIO, Linnet Labs">
+<meta property="og:description" content="The linnetIO theme (clean, the default). The clean, light, publication-flavoured ggplot2 theme that every linnetIO figure inherits: charcoal ink on a…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">theme_linnet()</p>
+<h1>The linnetIO theme (clean, the default)</h1>
+
+<p>The clean, light, publication-flavoured ggplot2 theme that every linnetIO
+figure inherits: charcoal ink on a white panel over warm paper, a
+left-aligned serif title block, plain-language hierarchy, minimal low-contrast
+gridlines, generous margins, and a caption slot reserved for the citation line.
+This is the chassis - pair it with <code><a href="../../linnetio/reference/scale_colour_linnet.html">scale_colour_linnet()</a></code> /
+<code><a href="../../linnetio/reference/scale_colour_linnet.html">scale_fill_linnet()</a></code> (when available) and the signature geoms.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">theme_linnet</span><span class="op">(</span></span>
+<span>  base_size <span class="op">=</span> <span class="va">linnet_tokens</span><span class="op">$</span><span class="va">type</span><span class="op">$</span><span class="va">base_size</span>,</span>
+<span>  base_family <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dark <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>base_size</dt>
+<dd>
+<p>Base font size in points (default 11, a journal-friendly
+size). The full modular type scale rescales relative to this, so type - not
+just canvas - scales for slides and posters.</p>
+</dd>
+<dt>base_family</dt>
+<dd>
+<p>Base font family. Defaults to the resolved sans family.</p>
+</dd>
+<dt>dark</dt>
+<dd>
+<p>Logical; if <code>TRUE</code>, returns the opt-in dark variant (equivalent to
+calling <code><a href="../../linnetio/reference/theme_linnet_dark.html">theme_linnet_dark()</a></code>). Defaults to <code>FALSE</code> (clean). Provided so the
+dark theme can be toggled with a single argument while keeping clean the
+default everywhere.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A complete <a href="https://ggplot2.tidyverse.org/reference/theme.html">ggplot2::theme</a> object.
+</p>
+<h2 id="details">Details</h2>
+<p><strong>Clean is the default.</strong> The dark variant (<code><a href="../../linnetio/reference/theme_linnet_dark.html">theme_linnet_dark()</a></code>) is opt-in
+only and is never selected automatically.
+</p>
+<p><strong>No watermark, ever.</strong> Attribution lives in the recognisable house style plus
+the citation caption (mono, muted, left-aligned); there is no logo or stamp on
+the figure.
+</p>
+<p><strong>Colours.</strong> With ggplot2 4.0 or later, marks that set no colour of their own are
+charcoal, fitted lines are moss, and groups and values take the palettes of
+<code><a href="../../linnetio/reference/linnet_pal.html">linnet_pal()</a></code>. With an older ggplot2, add <code><a href="../../linnetio/reference/scale_colour_linnet.html">scale_colour_linnet()</a></code> or
+<code><a href="../../linnetio/reference/scale_colour_linnet.html">scale_fill_linnet()</a></code> yourself.
+</p>
+<p><strong>Fonts.</strong> Families resolve through <code><a href="../../linnetio/reference/linnet_fonts.html">linnet_fonts()</a></code>: the OFL-embeddable brand
+equivalents (Source Serif 4 for the serif title, Inter for body/labels,
+JetBrains Mono for numerics and the citation) if installed, otherwise a
+graceful fall back to the system default sans (never Times), with a one-time
+nudge to install them. Render with the <code>ragg</code> device (see <a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggsave</a>) so text
+stays vector and embeds in PDF; <code>showtext</code> is intentionally not used.
+</p>
+<p><strong>No clipping.</strong> The theme sets generous outer margins. Wrap long titles and
+subtitles to the panel width with <code><a href="../../linnetio/reference/linnet_wrap.html">linnet_wrap()</a></code> (base R <code>strwrap</code>; <code>ggtext</code>
+is not a dependency and is never hard-required), and add <code>coord_*(clip = "off")</code> in the geom layer so edge labels (radial spokes, right-side spec /
+choice labels, legends) are drawn rather than truncated. Size in-figure text
+with <code><a href="../../linnetio/reference/linnet_text_size.html">linnet_text_size()</a></code> so annotation type scales with <code>base_size</code>.
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/theme_linnet_dark.html">theme_linnet_dark()</a></code>, <a href="../../linnetio/reference/linnet_tokens.html">linnet_tokens</a>, <code><a href="../../linnetio/reference/linnet_fonts.html">linnet_fonts()</a></code>,
+<code><a href="../../linnetio/reference/linnet_wrap.html">linnet_wrap()</a></code>, <code><a href="../../linnetio/reference/linnet_text_size.html">linnet_text_size()</a></code>
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Within-team agreement vs the usual 0.70 bar - the diverging-around-a-norm</span></span>
+<span>  <span class="co"># workhorse. Synthetic data shaped like tidy(linnet_agreement).</span></span>
+<span>  <span class="va">teams</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>    group    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Engineering"</span>, <span class="st">"Sales"</span>, <span class="st">"Support"</span>, <span class="st">"Design"</span>, <span class="st">"Ops"</span><span class="op">)</span>,</span>
+<span>    estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.81</span>, <span class="fl">0.66</span>, <span class="fl">0.74</span>, <span class="fl">0.59</span>, <span class="fl">0.88</span><span class="op">)</span>,</span>
+<span>    n_raters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">11</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">teams</span><span class="op">$</span><span class="va">above</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">teams</span><span class="op">$</span><span class="va">estimate</span> <span class="op">&gt;=</span> <span class="fl">0.70</span>, <span class="st">"At or above 0.70"</span>, <span class="st">"Below 0.70"</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">estimate</span>, <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">estimate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0.70</span>, linewidth <span class="op">=</span> <span class="fl">0.4</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
+<span>               colour <span class="op">=</span> <span class="va">linnet_tokens</span><span class="op">$</span><span class="va">clean</span><span class="op">$</span><span class="va">muted_ink</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0.70</span>, xend <span class="op">=</span> <span class="va">estimate</span>, yend <span class="op">=</span> <span class="va">group</span><span class="op">)</span>,</span>
+<span>                 linewidth <span class="op">=</span> <span class="fl">0.6</span>, colour <span class="op">=</span> <span class="va">linnet_tokens</span><span class="op">$</span><span class="va">clean</span><span class="op">$</span><span class="va">gridline_strong</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">above</span>, shape <span class="op">=</span> <span class="va">above</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">3.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"At or above 0.70"</span> <span class="op">=</span> <span class="va">linnet_tokens</span><span class="op">$</span><span class="va">clean</span><span class="op">$</span><span class="va">ink</span>,</span>
+<span>                                   <span class="st">"Below 0.70"</span> <span class="op">=</span> <span class="va">linnet_tokens</span><span class="op">$</span><span class="va">palette</span><span class="op">$</span><span class="va">diverging</span><span class="op">$</span><span class="va">low</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_shape_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"At or above 0.70"</span> <span class="op">=</span> <span class="fl">16</span>, <span class="st">"Below 0.70"</span> <span class="op">=</span> <span class="fl">17</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span></span>
+<span>      title <span class="op">=</span> <span class="st">"Within-team agreement"</span>,</span>
+<span>      subtitle <span class="op">=</span> <span class="st">"Most teams clear the 0.70 bar for aggregating to a team average"</span>,</span>
+<span>      x <span class="op">=</span> <span class="st">"Within-team agreement (rwg)"</span>, y <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>      colour <span class="op">=</span> <span class="cn">NULL</span>, shape <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>      caption <span class="op">=</span> <span class="st">"Dashed line: 0.70 agreement threshold (James et al., 1984)."</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">theme_linnet</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">plot</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-theme_linnet-unnamed-chunk-4-1.png"><img src="ref-theme_linnet-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

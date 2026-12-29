@@ -1,0 +1,59 @@
+<p class="lead">A free app that takes you from a question about people at work to a finished report. You need no code, and you do not have to know the name of a test.</p>
+
+<h2 id="questions">What do you want to find out?</h2>
+<p>Pick a question and see what the software answers. All the data are made up.</p>
+{{answers}}
+
+<h2 id="install">Install and open it</h2>
+<ol>
+<li>Install <a href="https://cran.r-project.org/">R</a>, the free program that the app runs in. It works on Windows, Mac, and Linux. Many people add <a href="https://posit.co/download/rstudio-desktop/">RStudio</a>, a friendlier window for R.</li>
+<li>Open R, type this line once, and press Enter. It also fetches the packages that some methods need, so it can take a few minutes.
+{{install}}</li>
+<li>Type this line whenever you want to use the app. It opens in your browser.
+<pre class="type"><code>linnetIO::launch_linnet()</code></pre></li>
+</ol>
+<p>R stays busy until you stop the app. In RStudio, press the red Stop button. In other windows, press Esc or Ctrl C.</p>
+
+<h2 id="report">From a question to a report</h2>
+<ol class="steps wide">
+<li><h3>Say what you want to find out</h3>
+<p>Type your question in your own words. The app shows the goals that may fit, and you pick one.</p>
+{{shot goal|The page Plan my analysis with the question "Did the training improve skills?" and two goals that may fit it}}</li>
+<li><h3>Open your file</h3>
+<p>Excel, CSV, and SPSS files open as they are. The app finds the table inside the file, reads numbers typed as “28 years”, and asks about a code such as 999 before it counts as a score. Your original file stays as it is.</p></li>
+<li><h3>Answer a few questions about your study</h3>
+<p>Who took part? Which columns belong together? How did people end up in their groups? None of the questions asks for the name of a test.</p>
+{{shot assigned|The question "How did people end up in these groups?" with three answers: by chance, they were in them already, or whole teams were placed together}}</li>
+<li><h3>Follow the plan</h3>
+<p>Every step says why it is there. Do them one at a time, or let the app do them all.</p>
+{{shot plan|A plan of nine steps. The first one cleans up the file and offers to treat the code 999 as no answer}}</li>
+<li><h3>Read the answer</h3>
+<p>It says how large the difference is, how sure you can be, what the reason could be, and what your study does not show.</p>
+{{shot answer|The answer in plain words, with rows for the size of the gap, how sure it is, the reason, the number of people, and what it does not show}}</li>
+<li><h3>Download your report</h3>
+<p>Take a one-page summary for people outside the field, a results section in APA style, or the draft of a whole paper. Each one comes as a Word file or a web page.</p>
+{{shot download|A menu with three documents to download: a one-page summary, a results section, and the draft of a whole paper}}</li>
+</ol>
+
+<h2 id="no-data">If you have no data yet</h2>
+<p>Choose “Not yet, help me plan the study”. The app tells you what such a study can show, how many people you need, and what to settle before you start. For what you want to ask people, it names published questionnaires with their references.</p>
+<p>You get a study plan for Word and an empty data file with the right columns. Save the project, and your answers are still there when you come back with the data.</p>
+{{shot nodata|A study plan for the question "Does a mentor help new staff settle in?", with what the study will be able to show and what it will not}}
+
+<h2 id="pages">Other pages of the app</h2>
+<p><b>Data</b> shows your file in a grid. Click a cell to change it, score a scale, recode answers, or undo any step.</p>
+{{shot data|The data grid with the steps for preparing data beside it}}
+<p><b>Analyze</b> has every method with all its settings, the write-up, the checks of its assumptions, and the R code that gives the same numbers.</p>
+{{shot analyze|A repeated-measures ANOVA with its settings on the left and the result with a figure on the right}}
+<p><b>Workbook</b> keeps the results you choose. Export them as one Word document, a web page, or an R script that repeats every analysis.</p>
+{{shot workbook|The workbook with saved results and the list of export formats}}
+<p><b>Charts</b> draws seven kinds of figures, <b>Sample size</b> plans six kinds of studies, and <b>Personality</b> scores the IPIP-NEO-120.</p>
+
+<h2 id="spss">If you know SPSS or Minitab</h2>
+<p>Press Ctrl K and type the name you know. The search understands the SPSS and Minitab names, forgives a misspelling, and says so when the Explorer lacks a method.</p>
+
+<h2 id="privacy">Your data stay with you</h2>
+<p>Everything runs in R on your own computer. The app has no account and uploads nothing. It saves nothing until you save the project or download a file.</p>
+
+<h2 id="more">Read more</h2>
+<p>The <a href="guide.html">full guide</a> goes through every page of the app. The <a href="../linnetio/">linnetIO docs</a> describe the functions behind it.</p>

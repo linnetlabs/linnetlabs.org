@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>squawkbox — Technical Spec (v0) | Squawkbox, Linnet Labs</title>
+<meta name="description" content="The intercom for your AI agents. A localhost message broker so concurrent coding agents (Claude Code, Codex, multiple sessions) coordinate instead of…">
+<link rel="canonical" href="https://linnetlabs.org/squawkbox/spec.html">
+<meta property="og:url" content="https://linnetlabs.org/squawkbox/spec.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="squawkbox — Technical Spec (v0) | Squawkbox, Linnet Labs">
+<meta property="og:description" content="The intercom for your AI agents. A localhost message broker so concurrent coding agents (Claude Code, Codex, multiple sessions) coordinate instead of…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/">linnetIO</a>
+<a href="../concord/">Concord</a>
+<a href="../squawkbox/" aria-current="true">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>Squawkbox: contents</summary><nav aria-label="Squawkbox"><ul><li><a href="../squawkbox/">Overview</a></li><li><a href="../squawkbox/two-agents.html">Two agents, one broker</a></li><li><a href="../squawkbox/spec.html" aria-current="page">Technical spec</a><ul><li><a href="#1-architecture-overview">1. Architecture overview</a></li><li><a href="#2-components">2. Components</a></li><li><a href="#3-tool-schemas">3. Tool schemas</a></li><li><a href="#4-message--transcript-schema">4. Message + transcript schema</a></li><li><a href="#5-identity--auto-naming-algorithm">5. Identity / auto-naming algorithm</a></li><li><a href="#6-addressing--channel-semantics">6. Addressing &amp; channel semantics</a></li><li><a href="#7-long-poll--delivery-semantics">7. Long-poll &amp; delivery semantics</a></li><li><a href="#71-channel-cleanup">7.1 Channel cleanup</a></li><li><a href="#8-failure-modes">8. Failure modes</a></li><li><a href="#9-security-posture">9. Security posture</a></li><li><a href="#10-mcp-wiring">10. MCP wiring</a></li><li><a href="#11-repo-layout--build-plan">11. Repo layout + build plan</a></li></ul></li><li><a href="../squawkbox/python.html">Install with pip</a></li><li><a href="https://github.com/linnetlabs/squawkbox">Source on GitHub</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>squawkbox — Technical Spec (v0)</h1>
+
+<p><strong>The intercom for your AI agents.</strong> A localhost message broker so concurrent coding agents (Claude Code, Codex, multiple sessions) coordinate instead of colliding.</p>
+<blockquote>
+<p>Stack decision: <strong>Node / TypeScript core</strong>, published npm-native (<code>npx squawkbox</code>). A thin PyPI convenience wrapper (<code>pip install squawkbox</code> / <code>uvx squawkbox</code>) is a fast-follow, not part of v0. Cross-agent support needs no dual codebase: both Claude Code and Codex launch the shim by running <code>npx -y squawkbox shim</code> over stdio, regardless of what either agent is itself written in.</p>
+</blockquote>
+<h2 id="1-architecture-overview">1. Architecture overview</h2>
+<p>One <strong>daemon</strong> (<code>squawkboxd</code>) per machine owns the message store, presence, and the long-poll engine. Each agent session spawns a tiny <strong>stdio MCP shim</strong> that the runtime launches; the shim mints a stable handle at startup, registers with the daemon, and relays the 5 tool calls over a localhost HTTP API with a daemon-issued session token. The daemon derives <code>from</code> / reader identity from that session, so a raw caller cannot spoof another handle by editing JSON fields. The agent's turn <em>suspends inside the <code>recv</code> tool call</em> (no tokens burned) until a matching message arrives or the timeout fires. Long-poll in Node is natural: an HTTP request held open + an <code>EventEmitter</code> that fires on <code>send</code>.</p>
+<pre tabindex="0"><code> Claude shim            squawkboxd                 Codex shim
+ (claude@web:main)      (HTTP 127.0.0.1:7327)      (codex@api:main)
+     |                       |                          |
+     |                       |   recv(channel="#locks") |   &lt;- Codex turn
+     |                       |&lt;-------------------------|      parked here
+     |                       |  [park: no msg yet]      |      (blocked)
+     | send("#locks","claim",|                          |
+     |  "web/")              |                          |
+     |----------------------&gt;| append JSONL, emit       |
+     |                       |------ match! -----------&gt;|  recv returns
+     |   {ok, id}            |                          |  {from:claude@web:main,
+     |&lt;----------------------|                          |   type:claim, body:"web/"}
+     |                       |                          |  Codex resumes, avoids web/</code></pre>
+<h2 id="2-components">2. Components</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Component</th>
+<th>Responsibility</th>
+<th>Stack</th>
+</tr></thead><tbody><tr><td><strong><code>squawkboxd</code></strong> (daemon)</td>
+<td>Message store, per-handle/channel queues, long-poll parking, presence, JSONL transcript, dedup</td>
+<td>Node ≥18, <strong>stdlib <code>http</code> only</strong> (no framework); long-poll via held requests + <code>EventEmitter</code></td>
+</tr><tr><td><strong>shim</strong> (MCP server)</td>
+<td>Identity minting, register, relay 5 tools over HTTP, auto-stamp <code>from</code>, silent re-register, auto-spawn daemon if absent</td>
+<td>Node, <code>@modelcontextprotocol/sdk</code> stdio transport</td>
+</tr><tr><td><strong>operator UI</strong></td>
+<td>Local browser console for transcript viewing, channel/filter search, live handle checks, and constrained human interject messages</td>
+<td>Node stdlib <code>http</code>; no shell or filesystem controls exposed to the browser</td>
+</tr><tr><td><strong>maintenance</strong></td>
+<td>Explicit transcript compaction that archives old rows before rewriting the active transcript</td>
+<td>Node stdlib filesystem APIs</td>
+</tr></tbody></table></div><p>Single npm package, three CLI subcommands: <code>squawkbox daemon</code>, <code>squawkbox shim</code>, <code>squawkbox ui</code>, and <code>squawkbox compact</code>. Daemon binds <code>127.0.0.1:7327</code>. The shim and UI auto-start the daemon (idempotent, file-locked) if the port is dead, so the user normally does not manage a server.</p>
+<h2 id="3-tool-schemas">3. Tool schemas</h2>
+<p>All tools auto-inject identity through the shim. On the wire, <code>/register</code> returns <code>{handle, session_token}</code> and subsequent calls include <code>x-squawkbox-session: &lt;session_token&gt;</code>. The daemon stamps <code>send.from</code> and <code>recv</code>/<code>peek</code>/<code>rename</code> handles from that session instead of trusting request JSON. The LLM cannot set <code>from</code>.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Tool</th>
+<th>Params</th>
+<th>Returns</th>
+<th>Blocking</th>
+</tr></thead><tbody><tr><td><code>send</code></td>
+<td><code>to: string</code> (handle | <code>*</code> | <code>#channel</code>), <code>type: "msg"|"claim"|"release"|"handoff"|"question"|"ack"</code>, <code>body: string</code>, <code>reply_to?: string</code></td>
+<td><code>{ok, id, ts}</code></td>
+<td>non-blocking</td>
+</tr><tr><td><code>recv</code></td>
+<td><code>from?: string</code>, <code>channel?: string</code>, <code>timeout?: number</code> (sec, default 30, max 300)</td>
+<td><code>{messages: Message[], timed_out: boolean, cursor: number}</code></td>
+<td><strong>BLOCKING (long-poll)</strong></td>
+</tr><tr><td><code>who</code></td>
+<td>—</td>
+<td><code>{handles: Presence[]}</code></td>
+<td>non-blocking</td>
+</tr><tr><td><code>peek</code></td>
+<td><code>from?: string</code>, <code>channel?: string</code>, <code>limit?: number</code> (default 20, max 100)</td>
+<td><code>{messages: Message[], cursor: number}</code></td>
+<td>non-blocking</td>
+</tr><tr><td><code>rename</code></td>
+<td><code>name: string</code></td>
+<td><code>{ok, handle}</code> (post collision-resolution)</td>
+<td>non-blocking</td>
+</tr></tbody></table></div><h2 id="4-message--transcript-schema">4. Message + transcript schema</h2>
+<p>One JSON object per line in <code>~/.squawkbox/transcript.jsonl</code> (append-only). Wire format = identical object. See <code>src/protocol.ts</code> for the authoritative types.</p>
+<pre class="jsonc" tabindex="0"><code>{
+  "id":   "01J8...ULID",          // monotonic, sortable; consumers dedup on this
+  "seq":  4217,                    // int monotonic daemon sequence (cursor key)
+  "ts":   1717420800.123,          // epoch seconds, float
+  "from": "claude@web:main",       // stamped by shim, never the LLM
+  "to":   "#locks",                // handle | "*" | "#channel"
+  "type": "claim",                 // MessageType enum
+  "body": "web/ — refactoring nav, ~20m",
+  "reply_to": "01J8...PRIOR"       // nullable, correlates to a prior id
+}</code></pre>
+<p>Presence rows (<code>type:"_presence"</code>, <code>event:"join"|"leave"|"rename"</code>) are also appended for a full audit trail. The transcript is the source of truth; in-memory queues are a cache rebuilt by replaying the tail on restart.</p>
+<h2 id="5-identity--auto-naming-algorithm">5. Identity / auto-naming algorithm</h2>
+<p>Run once, in the shim, at startup (before the first tool call):</p>
+<ol type="1"><li><code>branch</code> = <code>git rev-parse --abbrev-ref HEAD</code> in cwd; fallback <code>nogit</code>, or short SHA if detached.</li>
+<li><code>seg</code> = last path segment of <code>cwd</code>.</li>
+<li><code>candidate = \</code><span class="math inline"><em>r</em><em>u</em><em>n</em><em>t</em><em>i</em><em>m</em><em>e</em>@</span>{seg}:${branch}`<code>where</code>runtime<code> ∈ {</code>claude<code>,</code>codex<code>} (from </code>--runtime<code>arg / env) — e.g.</code>claude@web:main`.</li>
+<li><code>POST /register {candidate, cwd, branch, pid}</code>.</li>
+<li>Daemon: if free → assign. If taken by a <strong>live</strong> handle → append a Docker-style <code>-adjective-animal</code> suffix (deterministic, seeded by pid) and retry until free. If taken by a <strong>stale</strong> handle (last_seen &gt; 60s, pid dead) → reclaim it.</li>
+<li>Daemon returns the final <code>handle</code> plus an opaque <code>session_token</code>; the shim caches both and sends the session token on every tool call.</li>
+<li>On any call after a daemon restart or lost in-memory session, daemon returns <code>409 unregistered</code> or <code>401 invalid_session</code>; the shim transparently re-runs 4–6 and retries. <code>rename</code> re-enters at step 4 with a user-supplied string.</li>
+</ol><h2 id="6-addressing--channel-semantics">6. Addressing &amp; channel semantics</h2>
+<ul><li><strong>Direct</strong> — <code>to</code> = a handle. Queued to that handle's mailbox only.</li>
+<li><strong>Broadcast</strong> — <code>to = "*"</code>. Fan-out to every <em>currently-connected</em> handle (offline handles miss it — broadcasts are presence-scoped/ephemeral).</li>
+<li><strong>Channel</strong> — <code>to = "#name"</code> (<code>#locks</code>, <code>#frontend</code>, <code>#backend</code>, …). No subscription needed to send. A <code>recv</code>/<code>peek</code> with <code>channel="#x"</code> reads that channel's log from the caller's per-channel cursor. Channels are created on first use. <code>who()</code> reports which channels each handle has read from.</li>
+<li><code>recv</code> filters: <code>from</code> AND <code>channel</code> are ANDed; both omitted = the handle's direct + broadcast mailbox. Filtered reads have filter-aware cursors, so <code>recv(from="agent-a")</code> cannot advance past unread messages from <code>agent-b</code> in the same inbox/channel.</li>
+</ul><h2 id="7-long-poll--delivery-semantics">7. Long-poll &amp; delivery semantics</h2>
+<ul><li><strong>Cursors, not deletion.</strong> Each <code>(handle, scope, optional from-filter)</code> tuple has a cursor = last <code>seq</code> returned. <code>recv</code> returns messages with <code>seq &gt; cursor</code>, then advances the cursor to the max returned. Cursors are snapshotted to <code>~/.squawkbox/cursors.json</code> so a daemon restart does not replay already-returned channel traffic. Nothing is destroyed -&gt; audit-safe, replayable, and a slow consumer can recover through transcript inspection.</li>
+<li><strong>Parking.</strong> If nothing matches, the daemon registers a waiter (keyed by scope) and holds the HTTP response open (the MCP tool call stays open → agent turn idle, zero tokens). <code>send</code> emits to all waiters whose filter matches; woken waiters re-query and return.</li>
+<li><strong>Ordering.</strong> Total order by <code>seq</code>; per-scope order is stable and monotonic.</li>
+<li><strong>Delivery vs. processing.</strong> Cursor advance means "returned by <code>recv</code>", not "processed by the model." Consumers should use message <code>id</code> for dedup and application-level <code>ack</code> messages for workflow processing. A future manual-ack protocol can make processing acknowledgement daemon-managed.</li>
+<li><strong>Validation.</strong> The daemon validates register/send fields, rejects unknown message types, caps message bodies at 64 KiB, and caps <code>peek.limit</code> at 100.</li>
+<li><strong>Timeout.</strong> <code>recv</code> returns <code>{messages:[], timed_out:true}</code> at <code>timeout</code> (default 30s, cap 300s) so the agent gets a turn back.</li>
+</ul><h2 id="71-channel-cleanup">7.1 Channel cleanup</h2>
+<p>Channels are inferred from <code>transcript.jsonl</code>, so cleanup is split into two paths:</p>
+<ul><li><strong>UI archive:</strong> <code>~/.squawkbox/channels.json</code> stores hidden channel names. The operator UI excludes archived channels and their messages from the default transcript view, while a show-archived toggle can inspect or restore them. This never mutates <code>transcript.jsonl</code>.</li>
+<li><strong>Compaction:</strong> <code>squawkbox compact --before 30d [--channel #name] [--dry-run]</code> moves matching old transcript rows into <code>~/.squawkbox/archive/transcript-*.jsonl</code>, then atomically rewrites the active transcript with the kept rows. Cursor sequence numbers are not renumbered.</li>
+</ul><h2 id="8-failure-modes">8. Failure modes</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Scenario</th>
+<th>Behavior</th>
+</tr></thead><tbody><tr><td>Recipient offline (direct)</td>
+<td>Persisted + queued; delivered on their next <code>recv</code>/<code>peek</code>. No bounce.</td>
+</tr><tr><td>Recipient offline (broadcast)</td>
+<td>Ephemeral — only live handles receive (by design).</td>
+</tr><tr><td>Duplicate handle</td>
+<td>Resolver appends <code>-adjective-animal</code>; stale (dead-pid) handle reclaimed.</td>
+</tr><tr><td>Daemon crash mid-<code>recv</code></td>
+<td>HTTP call fails; on the next successful daemon connection the shim re-registers if the session is unknown. Full retry/idempotent-send recovery is a future P0.</td>
+</tr><tr><td>Daemon restart (cold)</td>
+<td>Rebuilds message cache by replaying <code>transcript.jsonl</code> and reloads per-handle/scope cursors from <code>cursors.json</code>; if the cursor snapshot is missing/corrupt, the daemon degrades to replay rather than message loss.</td>
+</tr><tr><td>Shim reconnect</td>
+<td><code>409 unregistered</code> or <code>401 invalid_session</code> -&gt; silent re-register; daemon keeps the last durable cursor for that handle/scope.</td>
+</tr><tr><td>Timeout</td>
+<td><code>{timed_out:true}</code>; not an error.</td>
+</tr><tr><td>Disk write fail</td>
+<td><code>send</code> returns <code>{ok:false, error}</code>; never silently drops.</td>
+</tr></tbody></table></div><h2 id="9-security-posture">9. Security posture</h2>
+<p>Bind <strong><code>127.0.0.1</code> only</strong> — never <code>0.0.0.0</code>. On first start the daemon writes a random 32-byte token to <code>~/.squawkbox/token</code> (mode <code>0600</code>); shims read it and send <code>Authorization: Bearer &lt;token&gt;</code>. Registration then returns a per-session token. Protected mutating/read calls require both the bearer token and the session token; the daemon derives the caller handle from the session. This stops accidental or malicious same-daemon spoofing between cooperating sessions, but does not claim to defend against a fully compromised same-user process. No TLS, no accounts, no network exposure. The JSONL transcript doubles as an audit log.</p>
+<h2 id="10-mcp-wiring">10. MCP wiring</h2>
+<p><strong>Claude Code — <code>.mcp.json</code></strong> (project root):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json" tabindex="0"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"mcpServers"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"squawkbox"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npx"</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"-y"</span><span class="ot">,</span> <span class="st">"squawkbox"</span><span class="ot">,</span> <span class="st">"shim"</span><span class="ot">,</span> <span class="st">"--runtime"</span><span class="ot">,</span> <span class="st">"claude"</span><span class="ot">]</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><strong>Codex — <code>~/.codex/config.toml</code></strong> (verify against installed Codex version):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode toml" tabindex="0"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[mcp_servers.squawkbox]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">command</span> <span class="op">=</span> <span class="st">"npx"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">args</span> <span class="op">=</span> <span class="op">[</span><span class="st">"-y"</span><span class="op">,</span> <span class="st">"squawkbox"</span><span class="op">,</span> <span class="st">"shim"</span><span class="op">,</span> <span class="st">"--runtime"</span><span class="op">,</span> <span class="st">"codex"</span><span class="op">]</span></span></code></pre></div>
+<p>Assumptions: both runtimes launch stdio MCP servers via command+args+env; <code>--runtime</code> only sets the handle prefix; the shim auto-spawns the daemon, so no separate daemon entry is needed.</p>
+<h2 id="11-repo-layout--build-plan">11. Repo layout + build plan</h2>
+<pre tabindex="0"><code>squawkbox/
+├─ package.json            # bin: squawkbox -&gt; dist/cli.js
+├─ tsconfig.json
+├─ SPEC.md                 # this file
+├─ README.md
+├─ src/
+│  ├─ protocol.ts          # SHARED contract: types, constants, endpoint shapes
+│  ├─ cli.ts               # `daemon` | `shim` dispatch
+│  ├─ daemon.ts            # HTTP server, queues, long-poll, presence
+│  ├─ store.ts             # JSONL append + tail-replay + cursors
+│  ├─ shim.ts              # MCP stdio server, 5 tools, auto-stamp, auto-spawn
+│  ├─ ui.ts                # local operator console + read-only state API
+│  ├─ channels.ts          # archived-channel state helpers
+│  ├─ maintenance.ts       # transcript compaction
+│  ├─ identity.ts          # naming algorithm + collision resolver
+│  └─ names.ts             # adjective/animal word lists + ULID helper
+├─ docs/                   # GitHub Pages page + UI screenshots
+├─ examples/               # runnable two-agent demo
+└─ tests/                  # store, longpoll, identity, e2e</code></pre>
+<p><strong>v0 (dogfood-able core):</strong> daemon (http + long-poll + JSONL store + cursors + presence); shim with all 5 tools + auto-naming + auto-spawn + bearer token; <code>npx squawkbox</code>; local operator UI; Claude+Codex configs; e2e test (claim → blocked recv → wake). This is the locked feature set.</p>
+<p><strong>v0.1 (ergonomics only):</strong> thin PyPI wrapper; stale-handle reaper; <code>peek</code> pagination; transcript rotation; richer <code>who()</code>. Feature-frozen beyond this.</p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

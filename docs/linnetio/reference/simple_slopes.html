@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simple_slopes | linnetIO, Linnet Labs</title>
+<meta name="description" content="Simple slopes: the effect of X at different levels of the moderator.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/simple_slopes.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/simple_slopes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="simple_slopes | linnetIO, Linnet Labs">
+<meta property="og:description" content="Simple slopes: the effect of X at different levels of the moderator.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">simple_slopes()</p>
+<h1>Simple slopes: the effect of X at different levels of the moderator</h1>
+
+<p>Probed after a significant interaction, this reports the slope of <code>x</code> on <code>y</code>
+at low / mean / high values of the moderator, each with a test. The print
+first tells you whether the interaction is even significant.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">simple_slopes</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">moderator</span>,</span>
+<span>  covariates <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  at <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  mod_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"mean_sd"</span>, <span class="st">"quartiles"</span>, <span class="st">"minmax"</span><span class="op">)</span>,</span>
+<span>  robust <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">y</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome, x, moderator</dt>
+<dd>
+<p>The outcome, predictor, and moderator columns. The
+predictor and the moderator can hold numbers or two groups; groups are coded 0
+and 1 and the result says which is which.</p>
+</dd>
+<dt>covariates</dt>
+<dd>
+<p>Optional covariate columns. They can hold numbers or groups.</p>
+</dd>
+<dt>at</dt>
+<dd>
+<p>Optional explicit moderator values to probe at. A moderator with only
+two values, such as 0 and 1, is probed at those two.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level (default 0.95).</p>
+</dd>
+<dt>mod_values</dt>
+<dd>
+<p><code>"mean_sd"</code> (default), <code>"quartiles"</code>, or <code>"minmax"</code>.</p>
+</dd>
+<dt>robust</dt>
+<dd>
+<p>Use HC3 robust SEs (default FALSE; needs <code>sandwich</code>).</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop incomplete rows (default TRUE; <code>lm</code> does this anyway).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>y</dt>
+<dd>
+<p>Deprecated alias for <code>outcome</code>; kept working for now.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_slopes</code> object.
+</p>
+<h2 id="references">References</h2>
+<p>Aiken &amp; West (1991).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">150</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">w</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu">simple_slopes</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, x <span class="op">=</span> <span class="va">x</span>, moderator <span class="op">=</span> <span class="va">w</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Simple slopes: effect of x on y by w ──────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   The effect of x DEPENDS on w (interaction p = 3.5e-05):</span></span>
+<span><span class="co">#&gt;     at mean - 1 SD  slope = 0.084  (p = 0.55)</span></span>
+<span><span class="co">#&gt;     at mean         slope = 0.521  (p = 1.4e-07)  *</span></span>
+<span><span class="co">#&gt;     at mean + 1 SD  slope = 0.958  (p = 8e-11)  *</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   * = p &lt; .05. Run johnson_neyman() for the exact region.</span></span>
+<span><span class="co">#&gt; Cite:  Aiken &amp; West (1991). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

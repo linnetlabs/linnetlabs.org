@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linnet_wrap | linnetIO, Linnet Labs</title>
+<meta name="description" content="Wrap long figure copy to the panel width (base R, no ggtext).">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/linnet_wrap.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/linnet_wrap.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="linnet_wrap | linnetIO, Linnet Labs">
+<meta property="og:description" content="Wrap long figure copy to the panel width (base R, no ggtext).">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">linnet_wrap()</p>
+<h1>Wrap long figure copy to the panel width (base R, no ggtext)</h1>
+
+<p>Hard-wraps a title, subtitle or annotation on word boundaries using base R
+<code><a href="https://rdrr.io/r/base/strwrap.html">base::strwrap()</a></code>, inserting <code>"\n"</code> line breaks, so long copy never overflows
+the canonical canvas. Deliberately uses <code>strwrap</code> rather than <code>ggtext</code> /
+<code>element_markdown</code> - <code>ggtext</code> is <strong>not</strong> a dependency of linnetIO and must
+never be hard-required. ggplot2 honours embedded newlines in titles, subtitles
+and <code>geom_text</code> / <code>annotate</code> labels, so the wrapped string drops in anywhere.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">linnet_wrap</span><span class="op">(</span><span class="va">x</span>, width <span class="op">=</span> <span class="fl">64</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>x</dt>
+<dd>
+<p>A length-one character string (the title / subtitle / label). <code>NULL</code>
+or <code>NA</code> pass through unchanged.</p>
+</dd>
+<dt>width</dt>
+<dd>
+<p>Target wrap width in characters (default 64, a sensible journal
+panel width). Lower for narrow facets, higher for posters.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>The string with <code>"\n"</code> inserted at wrap points (or <code>x</code> unchanged if it
+is <code>NULL</code> / <code>NA</code> / already short).
+</p>
+<h2 id="details">Details</h2>
+<p>Pair with a generous <code>plot.margin</code> and <code>coord_*(clip = "off")</code> (both set by
+<code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>) so wrapped edge labels are not clipped.
+</p>
+
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/theme_linnet.html">theme_linnet()</a></code>, <code><a href="../../linnetio/reference/linnet_text_size.html">linnet_text_size()</a></code>
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">linnet_wrap</span><span class="op">(</span></span>
+<span>  <span class="st">"Within-team agreement against the conventional 0.70 aggregation threshold"</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">40</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Within-team agreement against the\nconventional 0.70 aggregation threshold"</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

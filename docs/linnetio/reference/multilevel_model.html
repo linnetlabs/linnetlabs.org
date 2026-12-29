@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multilevel_model | linnetIO, Linnet Labs</title>
+<meta name="description" content="Estimate between-group variation in a multilevel model. Fits a random-intercept model for nested data (employees in teams, students in schools, repeated…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/multilevel_model.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/multilevel_model.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="multilevel_model | linnetIO, Linnet Labs">
+<meta property="og:description" content="Estimate between-group variation in a multilevel model. Fits a random-intercept model for nested data (employees in teams, students in schools, repeated…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">multilevel_model()</p>
+<h1>Estimate between-group variation in a multilevel model</h1>
+
+<p>Fits a random-intercept model for nested data (employees in teams, students
+in schools, repeated measures in people) and answers the two questions that
+nesting forces: how much of the outcome varies <em>between</em> groups - the
+unconditional ICC(1) - and, once you allow for that clustering, whether your
+predictors still relate to the outcome. It is the model that belongs after
+<code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> and <code><a href="../../linnetio/reference/design_effect.html">design_effect()</a></code>: those decide whether nesting matters,
+this one accounts for it.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">multilevel_model</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">group</span>,</span>
+<span>  predictors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reml <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"z"</span>, <span class="st">"t"</span><span class="op">)</span>,</span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"group"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame in long form (one row per observation).</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>The numeric outcome column (bare name or string).</p>
+</dd>
+<dt>group</dt>
+<dd>
+<p>The grouping / cluster column (bare name or string).</p>
+</dd>
+<dt>predictors</dt>
+<dd>
+<p>Optional predictor columns (tidyselect or character) entered
+as fixed effects. Categorical predictors are dummy-coded against their first
+level. Leave <code>NULL</code> for an empty (null) model - just the ICC.</p>
+</dd>
+<dt>reml</dt>
+<dd>
+<p>Fit by REML (default TRUE; the right choice for variance components).</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Listwise-drop incomplete rows (default TRUE).</p>
+</dd>
+<dt>test</dt>
+<dd>
+<p>How to work out the <em>p</em> values of the fixed effects: <code>"z"</code> (default)
+uses the normal distribution, <code>"t"</code> a <em>t</em> distribution that allows for few
+groups.</p>
+</dd>
+<dt>center</dt>
+<dd>
+<p>How numeric predictors enter. <code>"none"</code> (default) takes them as they
+are, so that a slope mixes two links: the one between members of a group and
+the one between whole groups. <code>"group"</code> takes each value as its distance from
+the average of its own group, so that the slope compares members of the same
+group (Enders &amp; Tofighi, 2007). A predictor that is the same for everyone in a
+group stays as it is.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lme4::lmer()</a></code>.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_mlm</code> object. <code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> gives the fixed effects under R's own
+coefficient names, with degrees of freedom and intervals when <code>test = "t"</code>;
+<code>$labels</code> holds a readable name for each.
+</p>
+<h2 id="details">Details</h2>
+<p>The ICC comes from an intercept-only model and describes the unconditional
+share of variance between groups. Fixed-effect p-values use Wald normal
+approximations; assess whether that approximation suits your number of
+groups and sample size.
+</p>
+<p>With few groups the normal approximation calls too many effects significant,
+above all for predictors that are the same for everyone in a group, such as a
+treatment given to whole teams. <code>test = "t"</code> allows for this. It takes <em>p</em>
+values and 95% intervals from a <em>t</em> distribution with between-within degrees
+of freedom, the rule that <code><a href="https://rdrr.io/pkg/nlme/man/lme.html">nlme::lme()</a></code> uses.
+</p>
+<h2 id="references">References</h2>
+<p>Raudenbush &amp; Bryk (2002); Bates, Maechler, Bolker &amp; Walker (2015);
+Pinheiro &amp; Bates (2000) for the degrees of freedom; Enders &amp; Tofighi (2007)
+for centering within groups.
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"lme4"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">20</span>; <span class="va">per</span> <span class="op">&lt;-</span> <span class="fl">15</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="va">k</span> <span class="op">*</span> <span class="va">per</span></span>
+<span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">per</span><span class="op">)</span></span>
+<span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">k</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="va">g</span><span class="op">]</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>team <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>                  y <span class="op">=</span> <span class="fl">2</span> <span class="op">+</span> <span class="va">u</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">multilevel_model</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, group <span class="op">=</span> <span class="va">team</span>, predictors <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; ── Multilevel model: y across 20 team groups (n = 300) ─────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Between-group variance in y by team: ICC(1) = 0.391  (substantial)</span></span>
+<span><span class="co">#&gt; Clustering assessment: the estimated clustering supports a multilevel model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Variance   between (team) 0.906   within 1.413</span></span>
+<span><span class="co">#&gt;   Design effect 6.470   (your effective N is about N / deff)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Fixed effects (Wald normal-approx p):</span></span>
+<span><span class="co">#&gt;     (Intercept)    b =    2.117  SE 0.224  p &lt;.001</span></span>
+<span><span class="co">#&gt;     x              b =    0.027  SE 0.073  p .716</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Random-intercept model. p-values are Wald approximations; ICC is unconditional.</span></span>
+<span><span class="co">#&gt; Cite:  Raudenbush &amp; Bryk (2002); Bates et al. (2015). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

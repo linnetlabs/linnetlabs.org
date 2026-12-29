@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meta_analyze | linnetIO, Linnet Labs</title>
+<meta name="description" content="Random-effects meta-analysis: pool effects across studies. Combines effect sizes from several studies into one random-effects estimate (DerSimonian &amp;…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/meta_analyze.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/meta_analyze.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="meta_analyze | linnetIO, Linnet Labs">
+<meta property="og:description" content="Random-effects meta-analysis: pool effects across studies. Combines effect sizes from several studies into one random-effects estimate (DerSimonian &amp;…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">meta_analyze()</p>
+<h1>Random-effects meta-analysis: pool effects across studies</h1>
+
+<p>Combines effect sizes from several studies into one random-effects estimate
+(DerSimonian &amp; Laird) and quantifies between-study heterogeneity with
+tau^2, Cochran's Q, and I^2. Interpret the pooled estimate in light of the
+study populations, methods, and heterogeneity; substantial variation may
+warrant examining moderators.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">meta_analyze</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">effect</span>,</span>
+<span>  variance <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  se <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  study <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"generic"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"z"</span>, <span class="st">"t"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame, one row per study.</p>
+</dd>
+<dt>effect</dt>
+<dd>
+<p>The effect-size column (bare name or string).</p>
+</dd>
+<dt>variance, se</dt>
+<dd>
+<p>The per-study sampling variance, or standard error
+(<code>variance = se^2</code>). Supply one for <code>measure = "generic"</code>.</p>
+</dd>
+<dt>n</dt>
+<dd>
+<p>Per-study sample size (needed for <code>measure = "r"</code>).</p>
+</dd>
+<dt>study</dt>
+<dd>
+<p>Optional study-label column for the table and forest plot.</p>
+</dd>
+<dt>measure</dt>
+<dd>
+<p><code>"generic"</code> (default) or <code>"r"</code>.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level (default 0.95).</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop studies with missing effect/variance (default TRUE).</p>
+</dd>
+<dt>test</dt>
+<dd>
+<p><code>"z"</code> (default) tests the average with the normal distribution.
+<code>"t"</code> uses the standard error of Knapp and Hartung (2003) and a <em>t</em>
+distribution with one degree of freedom less than there are studies. A few
+studies that differ from one another make the z test call an average clear
+too often, and the t test keeps closer to its level (IntHout et al., 2014).
+Studies that agree by luck would get hardly any interval this way, so the
+interval is never narrower than the one of the z test.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_meta</code> object.
+</p>
+<h2 id="details">Details</h2>
+<p>With three studies or more, <code>prediction</code> in the result gives the range in which
+the true effect of a new study would probably lie (Higgins et al., 2009).
+</p>
+<p>Two ways to supply the effects:
+</p>
+<ul><li> <p><code>measure = "r"</code> with <code>n</code> - correlations and their sample sizes (the
+IO validity-generalization case); the sampling variance is computed as
+(1 - r²)² / (n - 1).
+</p>
+</li>
+<li> <p><code>measure = "generic"</code> (default) with <code>variance</code> or <code>se</code> - any effect
+size (d, g, log-OR, ...) and its variance or standard error.
+</p>
+</li>
+</ul><h2 id="references">References</h2>
+<p>DerSimonian &amp; Laird (1986); Higgins &amp; Thompson (2002);
+Hunter &amp; Schmidt (2004). Knapp, G., &amp; Hartung, J. (2003). Improved tests for a
+random effects meta-regression with a single covariate. <em>Statistics in
+Medicine</em>, <em>22</em>(17), 2693-2710. <a href="https://doi.org/10.1002/sim.1482">doi:10.1002/sim.1482</a>. IntHout, J., Ioannidis,
+J. P. A., &amp; Borm, G. F. (2014). The Hartung-Knapp-Sidik-Jonkman method for
+random effects meta-analysis is straightforward and considerably outperforms
+the standard DerSimonian-Laird method. <em>BMC Medical Research Methodology</em>,
+<em>14</em>, Article 25. <a href="https://doi.org/10.1186/1471-2288-14-25">doi:10.1186/1471-2288-14-25</a>. Higgins, J. P. T., Thompson,
+S. G., &amp; Spiegelhalter, D. J. (2009). A re-evaluation of random-effects
+meta-analysis. <em>Journal of the Royal Statistical Society: Series A</em>, <em>172</em>(1),
+137-159. <a href="https://doi.org/10.1111/j.1467-985X.2008.00552.x">doi:10.1111/j.1467-985X.2008.00552.x</a>.
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">studies</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  study <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Study"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>,</span>
+<span>  r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">.21</span>, <span class="fl">.28</span>, <span class="fl">.15</span>, <span class="fl">.33</span>, <span class="fl">.24</span>, <span class="fl">.19</span><span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">85</span>, <span class="fl">200</span>, <span class="fl">60</span>, <span class="fl">150</span>, <span class="fl">240</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">meta_analyze</span><span class="op">(</span><span class="va">studies</span>, effect <span class="op">=</span> <span class="va">r</span>, n <span class="op">=</span> <span class="va">n</span>, measure <span class="op">=</span> <span class="st">"r"</span>, study <span class="op">=</span> <span class="va">study</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Random-effects meta-analysis (6 studies, r effects) ─────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Pooled effect   0.213   95% CI [0.149, 0.277]   p &lt; .001</span></span>
+<span><span class="co">#&gt; A new study     95% prediction interval [0.123, 0.304]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Heterogeneity assessment: I-squared below 50%</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Heterogeneity   I^2 = 0%  (low)    tau^2 = 0.000</span></span>
+<span><span class="co">#&gt;   Cochran's Q(5) = 2.55,  p = .769</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   6 studies (tidy(x) for the per-study table).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   I^2 bands (25/50/75) are conventions. A pooled effect over heterogeneous studies can mislead.</span></span>
+<span><span class="co">#&gt; Cite:  DerSimonian &amp; Laird (1986); Higgins &amp; Thompson (2002); Higgins et al. (2009). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span>
+<span></span>
+<span><span class="co"># With few studies, a t test keeps closer to its level.</span></span>
+<span><span class="fu">meta_analyze</span><span class="op">(</span><span class="va">studies</span>, effect <span class="op">=</span> <span class="va">r</span>, n <span class="op">=</span> <span class="va">n</span>, measure <span class="op">=</span> <span class="st">"r"</span>, study <span class="op">=</span> <span class="va">study</span>, test <span class="op">=</span> <span class="st">"t"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Random-effects meta-analysis (6 studies, r effects) ─────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Pooled effect   0.213   95% CI [0.149, 0.277]   p &lt; .001</span></span>
+<span><span class="co">#&gt;                 The z interval, which is wider here than the one of Knapp and Hartung</span></span>
+<span><span class="co">#&gt; A new study     95% prediction interval [0.123, 0.304]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Heterogeneity assessment: I-squared below 50%</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Heterogeneity   I^2 = 0%  (low)    tau^2 = 0.000</span></span>
+<span><span class="co">#&gt;   Cochran's Q(5) = 2.55,  p = .769</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   6 studies (tidy(x) for the per-study table).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   I^2 bands (25/50/75) are conventions. A pooled effect over heterogeneous studies can mislead.</span></span>
+<span><span class="co">#&gt; Cite:  DerSimonian &amp; Laird (1986); Higgins &amp; Thompson (2002); Knapp &amp; Hartung (2003); Higgins et al. (2009). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

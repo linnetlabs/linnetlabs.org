@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design_effect | linnetIO, Linnet Labs</title>
+<meta name="description" content="Design effect &amp; effective sample size. Once responses are clustered in teams they aren't fully independent, so your effective sample size is smaller than…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/design_effect.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/design_effect.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="design_effect | linnetIO, Linnet Labs">
+<meta property="og:description" content="Design effect &amp; effective sample size. Once responses are clustered in teams they aren't fully independent, so your effective sample size is smaller than…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">design_effect()</p>
+<h1>Design effect &amp; effective sample size</h1>
+
+<p>Once responses are clustered in teams they aren't fully independent, so your
+effective sample size is smaller than your headcount. <code>design_effect()</code> makes
+that concrete: <code>deff = 1 + (k0 - 1) * ICC(1)</code>, and effective N = N / deff.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">design_effect</span><span class="op">(</span>object <span class="op">=</span> <span class="cn">NULL</span>, icc1 <span class="op">=</span> <span class="cn">NULL</span>, k0 <span class="op">=</span> <span class="cn">NULL</span>, n <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>object</dt>
+<dd>
+<p>Optionally an object returned by <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> or
+<code><a href="../../linnetio/reference/multilevel_model.html">multilevel_model()</a></code> - its ICC(1), mean group size, and N are read directly.</p>
+</dd>
+<dt>icc1</dt>
+<dd>
+<p>ICC(1), if not supplying <code>object</code>.</p>
+</dd>
+<dt>k0</dt>
+<dd>
+<p>Mean group size, if not supplying <code>object</code>.</p>
+</dd>
+<dt>n</dt>
+<dd>
+<p>Total number of responses (for effective N).</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_design_effect</code> object (prints a summary;
+<code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> gives a one-row tibble).
+</p>
+<h2 id="references">References</h2>
+<p>Kish (1965); Snijders &amp; Bosker (2012).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">design_effect</span><span class="op">(</span>icc1 <span class="op">=</span> <span class="fl">0.10</span>, k0 <span class="op">=</span> <span class="fl">8</span>, n <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Design effect ────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Design effect (deff)   1.70   = 1 + (8.0 - 1) x 0.100</span></span>
+<span><span class="co">#&gt;   Effective sample size  176 of 300 responses</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Your 300 responses carry about the information of 176 INDEPENDENT ones — because people on the same</span></span>
+<span><span class="co">#&gt;   team aren't fully independent. Standard errors should use the smaller N.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  Kish (1965). Run linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

@@ -1,0 +1,50 @@
+{
+ "goal.webp": [
+  1800,
+  1125
+ ],
+ "assigned.webp": [
+  1800,
+  660
+ ],
+ "plan.webp": [
+  1800,
+  1125
+ ],
+ "answer.webp": [
+  1800,
+  1125
+ ],
+ "download.webp": [
+  1800,
+  1125
+ ],
+ "nodata.webp": [
+  1800,
+  1125
+ ],
+ "data.webp": [
+  1800,
+  1125
+ ],
+ "analyze.webp": [
+  1800,
+  1125
+ ],
+ "workbook.webp": [
+  1800,
+  1125
+ ],
+ "fig_scaling.webp": [
+  1371,
+  743
+ ],
+ "squawkbox-ui.webp": [
+  1440,
+  900
+ ],
+ "demo.webp": [
+  1200,
+  776
+ ]
+}

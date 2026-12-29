@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>relative_importance | linnetIO, Linnet Labs</title>
+<meta name="description" content="Estimate predictor importance in a regression model. Partitions the R^2 of a multiple regression into each predictor's share, using Johnson's relative…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/relative_importance.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/relative_importance.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="relative_importance | linnetIO, Linnet Labs">
+<meta property="og:description" content="Estimate predictor importance in a regression model. Partitions the R^2 of a multiple regression into each predictor's share, using Johnson's relative…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">relative_importance()</p>
+<h1>Estimate predictor importance in a regression model</h1>
+
+<p>Partitions the R^2 of a multiple regression into each predictor's share, using
+Johnson's relative weights. Unlike raw regression coefficients, the weights are
+non-negative and sum back to R^2, so they answer "which predictor matters
+most?" even when the predictors are correlated (where standardized betas
+mislead). Because a weight is a variance share it has no sign, so the
+zero-order correlation's direction is reported alongside it.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">relative_importance</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">predictors</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>The numeric outcome column (bare name or string).</p>
+</dd>
+<dt>predictors</dt>
+<dd>
+<p>The predictor columns (tidyselect or character); 2 or more.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Listwise-drop incomplete rows (default TRUE).</p>
+</dd>
+<dt>n_boot</dt>
+<dd>
+<p>Bootstrap samples (default 0, which skips this part). With
+1,000 or more, each share gets a confidence interval, and <code>lead</code> in the
+result shows how far the first predictor is ahead of each of the others.
+When such an interval includes zero, the data do not settle which of the
+two matters more.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level of these intervals (default 0.95).</p>
+</dd>
+<dt>seed</dt>
+<dd>
+<p>Optional seed, for the same intervals in every run.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_relimp</code> object.
+</p>
+<h2 id="references">References</h2>
+<p>Johnson (2000); Tonidandel, LeBreton, &amp; Johnson (2009);
+Tonidandel &amp; LeBreton (2011).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span>; <span class="va">d</span><span class="op">$</span><span class="va">x3</span> <span class="op">&lt;-</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x1</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x2</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x3</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu">relative_importance</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span>, <span class="va">x3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Relative importance for y (3 predictors, n = 200) ───────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; The model explains R^2 = 0.278 of the variance in y.</span></span>
+<span><span class="co">#&gt; Most of it is carried by x1 (54.7% of the explained variance).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   predictor        share of R^2   raw weight   direction</span></span>
+<span><span class="co">#&gt;   x1                  54.7%       0.152   +</span></span>
+<span><span class="co">#&gt;   x3                  26.9%       0.075   +</span></span>
+<span><span class="co">#&gt;   x2                  18.4%       0.051   +</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Weights are variance shares (unsigned); the direction column is the zero-order r.</span></span>
+<span><span class="co">#&gt; Cite:  Johnson (2000); Tonidandel &amp; LeBreton (2011). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">relative_importance</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="va">y</span>, predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span>, <span class="va">x3</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">$</span><span class="va">lead</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span><span class="co">#&gt;   first second difference conf.low conf.high</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 x1    x3           27.8    -5.50      55.8</span></span>
+<span><span class="co">#&gt; 2 x1    x2           36.3    -3.26      61.8</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

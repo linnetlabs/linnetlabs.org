@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>efa | linnetIO, Linnet Labs</title>
+<meta name="description" content="Exploratory factor analysis. Extracts factors from a set of items and rotates them. The result includes the Kaiser-Meyer-Olkin measure of sampling…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/efa.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/efa.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="efa | linnetIO, Linnet Labs">
+<meta property="og:description" content="Exploratory factor analysis. Extracts factors from a set of items and rotates them. The result includes the Kaiser-Meyer-Olkin measure of sampling…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">efa()</p>
+<h1>Exploratory factor analysis</h1>
+
+<p>Extracts factors from a set of items and rotates them. The result includes the
+Kaiser-Meyer-Olkin measure of sampling adequacy, Bartlett's test of
+sphericity, rotated loadings, communalities, variance explained, and, for an
+oblique rotation, the correlations between factors.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">efa</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">items</span>,</span>
+<span>  n_factors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"minres"</span>, <span class="st">"pa"</span>, <span class="st">"ml"</span>, <span class="st">"pca"</span><span class="op">)</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"oblimin"</span>, <span class="st">"promax"</span>, <span class="st">"varimax"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  min_loading <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>items</dt>
+<dd>
+<p>Item columns (at least 3).</p>
+</dd>
+<dt>n_factors</dt>
+<dd>
+<p>Number of factors. <code>NULL</code> uses parallel analysis.</p>
+</dd>
+<dt>method</dt>
+<dd>
+<p>Extraction: <code>"minres"</code> (default), <code>"pa"</code> (principal axis), <code>"ml"</code>
+(maximum likelihood), or <code>"pca"</code> (principal components, the SPSS default).</p>
+</dd>
+<dt>rotation</dt>
+<dd>
+<p><code>"oblimin"</code> (default, lets factors correlate), <code>"promax"</code>,
+<code>"varimax"</code> (keeps them uncorrelated), or <code>"none"</code>.</p>
+</dd>
+<dt>min_loading</dt>
+<dd>
+<p>Loadings smaller than this are left blank when printed.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_efa</code> object. <code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> returns loadings with one row per item;
+<code><a href="https://generics.r-lib.org/reference/glance.html">glance()</a></code> the sampling checks and fit.
+</p>
+<h2 id="details">Details</h2>
+<p>Choose the number of factors with <code><a href="../../linnetio/reference/how_many_factors.html">how_many_factors()</a></code> and theory. If you
+leave <code>n_factors</code> empty, parallel analysis picks it, which draws random
+numbers, so call <code><a href="https://rdrr.io/r/base/Random.html">set.seed()</a></code> first to get the same answer twice. Use
+<code><a href="../../linnetio/reference/cfa.html">cfa()</a></code> to test a structure you already expect, ideally in a new sample.
+</p>
+<h2 id="references">References</h2>
+<p>Kaiser (1974); Bartlett (1951); Fabrigar et al. (1999).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"psych"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span>; <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>a1 <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, a2 <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, a3 <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>                  b1 <span class="op">=</span> <span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, b3 <span class="op">=</span> <span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">efa</span><span class="op">(</span><span class="va">d</span>, items <span class="op">=</span> <span class="va">a1</span><span class="op">:</span><span class="va">b3</span>, n_factors <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; Exploratory factor analysis: 6 items, 2 factors, oblimin rotation, n = 300</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Item Factor 1 Factor 2 Communality</span></span>
+<span><span class="co">#&gt;    b3      .78                  .60</span></span>
+<span><span class="co">#&gt;    b1      .76                  .58</span></span>
+<span><span class="co">#&gt;    b2      .68                  .47</span></span>
+<span><span class="co">#&gt;    a3               .76         .57</span></span>
+<span><span class="co">#&gt;    a1               .66         .44</span></span>
+<span><span class="co">#&gt;    a2               .65         .42</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Loadings below .30 are left blank.</span></span>
+<span><span class="co">#&gt;   Variance explained: 51.4%.  KMO = .67.  Bartlett chi-square(15) = 450.10, p &lt; .001</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

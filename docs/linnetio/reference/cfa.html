@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cfa | linnetIO, Linnet Labs</title>
+<meta name="description" content="Fit a confirmatory factor model. Fits a confirmatory factor model with lavaan and reports fit indices, standardized loadings, and the exact call. Its…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/cfa.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/cfa.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="cfa | linnetIO, Linnet Labs">
+<meta property="og:description" content="Fit a confirmatory factor model. Fits a confirmatory factor model with lavaan and reports fit indices, standardized loadings, and the exact call. Its…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">cfa()</p>
+<h1>Fit a confirmatory factor model</h1>
+
+<p>Fits a confirmatory factor model with <code>lavaan</code> and reports fit indices,
+standardized loadings, and the exact call. Its brief interpretation uses
+conventional fit thresholds. Inspect the model specification and residuals
+before deciding whether the proposed structure is useful.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">cfa</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  model <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  items <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  estimator <span class="op">=</span> <span class="st">"ML"</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"listwise"</span>,</span>
+<span>  std_lv <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  one_factor <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>model</dt>
+<dd>
+<p>A named list of indicator-name vectors (one per factor), or a
+raw <code>lavaan</code> syntax string. Leave <code>NULL</code> to fit a single-factor model over
+<code>items</code>.</p>
+</dd>
+<dt>items</dt>
+<dd>
+<p>For the single-factor case, the item columns (tidyselect or
+character). Ignored when <code>model</code> is supplied.</p>
+</dd>
+<dt>estimator</dt>
+<dd>
+<p><code>lavaan</code> estimator (default <code>"ML"</code>). With a robust one, such as
+<code>"MLR"</code> or <code>"WLSMV"</code>, the results hold the scaled chi-square and the robust
+CFI, TLI, and RMSEA.</p>
+</dd>
+<dt>missing</dt>
+<dd>
+<p>Missing-data handling passed to <code>lavaan</code> (default
+<code>"listwise"</code>; use <code>"fiml"</code> for full-information ML).</p>
+</dd>
+<dt>std_lv</dt>
+<dd>
+<p>Fix latent variances to 1 instead of the first loading
+(default <code>FALSE</code>, the marker method). Standardized loadings are reported
+either way.</p>
+</dd>
+<dt>one_factor</dt>
+<dd>
+<p>With two or more factors in <code>model</code>, also fit a model with one
+factor for all items and compare the two with a chi-square difference test
+(default <code>FALSE</code>). If the single factor fits about as well, the data do not
+show that the factors are distinct (Anderson &amp; Gerbing, 1988).</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Passed to <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html">lavaan::cfa()</a></code>.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_cfa</code> object. <code>factor_correlations</code> holds the correlation of each
+pair of factors. With <code>one_factor = TRUE</code>, <code>one_factor</code> holds the fit of the single
+factor and the test of the difference.
+</p>
+<h2 id="details">Details</h2>
+<p>Three ways to say what the model is, in rising order of control:
+</p>
+<ul><li>
+<p> bare <code>items</code> (a single-factor confirmatory model - "does this scale
+hold as one factor?");
+</p>
+</li>
+<li>
+<p> a <strong>named list</strong> of indicator-name vectors, one per factor
+(<code>model = list(engagement = c("e1", "e2", "e3"), safety = c("s1", "s2", "s3"))</code>);
+</p>
+</li>
+<li>
+<p> a raw <code>lavaan</code> syntax string (full control over cross-loadings,
+residual covariances, etc.).
+</p>
+</li>
+</ul><p>Fit is graded on the joint cutoffs of Hu &amp; Bentler (1999): CFI/TLI ≥
+.95, RMSEA ≤ .06, SRMR ≤ .08 for "good"; the looser
+CFI ≥ .90 / RMSEA ≤ .08 / SRMR ≤ .10 for "adequate".
+The chi-square test is reported but not used to gate the verdict - it rejects
+trivially at realistic sample sizes. RMSEA is imprecise in a model with few
+degrees of freedom, such as four or five items on one factor. When it is the
+only index that misses and its 90% interval still reaches .05, the result says
+so in a message (Kenny, Kaniskan, &amp; McCoach, 2015).
+</p>
+<h2 id="references">References</h2>
+<p>Hu &amp; Bentler (1999); Brown (2015); Rosseel (2012); Kenny, Kaniskan,
+&amp; McCoach (2015); Anderson &amp; Gerbing (1988).
+</p>
+
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html">requireNamespace</a></span><span class="op">(</span><span class="st">"lavaan"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>    e1 <span class="op">=</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, e2 <span class="op">=</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, e3 <span class="op">=</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>    e4 <span class="op">=</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">cfa</span><span class="op">(</span><span class="va">d</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">e1</span>, <span class="va">e2</span>, <span class="va">e3</span>, <span class="va">e4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; ── Confirmatory factor analysis (1 factor, 4 indicators, n = 300) ──────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Model fit: adequate fit by the stated thresholds</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   chi-square(2) = 5.294,  p = .071</span></span>
+<span><span class="co">#&gt;   CFI  0.989     TLI  0.968   (&gt;= .95 good, &gt;= .90 adequate)</span></span>
+<span><span class="co">#&gt;   RMSEA 0.074 [0.000, 0.154]   (&lt;= .06 good, &lt;= .08 adequate)</span></span>
+<span><span class="co">#&gt;   SRMR 0.022     (&lt;= .08 good, &lt;= .10 adequate)</span></span>
+<span><span class="co">#&gt;   Estimator: ML</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Standardized loadings range 0.680 to 0.692 (tidy(x) for the full table).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cutoffs are conventions, not proof — read them with theory and the loadings.</span></span>
+<span><span class="co">#&gt; Cite:  Hu &amp; Bentler (1999); Rosseel (2012). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

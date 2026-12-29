@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anova_model | linnetIO, Linnet Labs</title>
+<meta name="description" content="Fit a one-way ANOVA model. Compares the means of two or more separate groups. Alongside the F test the result holds eta-squared and omega-squared, the…">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/reference/anova_model.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/reference/anova_model.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="anova_model | linnetIO, Linnet Labs">
+<meta property="og:description" content="Fit a one-way ANOVA model. Compares the means of two or more separate groups. Alongside the F test the result holds eta-squared and omega-squared, the…">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/" aria-current="true">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<p class="fn">anova_model()</p>
+<h1>Fit a one-way ANOVA model</h1>
+
+<p>Compares the means of two or more separate groups. Alongside the F test the
+result holds eta-squared and omega-squared, the group means, pairwise
+comparisons, Welch's ANOVA (which does not assume equal variances), and
+Levene's test. With <code>var_equal = FALSE</code>, Welch's ANOVA is the test that the
+result reports, and Games-Howell comparisons take the place of Tukey's.
+</p>
+<h2 id="usage">Usage</h2>
+<pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu">anova_model</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">group</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  posthoc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"tukey"</span>, <span class="st">"games_howell"</span>, <span class="st">"bonferroni"</span>, <span class="st">"holm"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  var_equal <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre>
+<h2 id="arguments">Arguments</h2>
+<dl class="args"><dt>data</dt>
+<dd>
+<p>A data frame.</p>
+</dd>
+<dt>outcome</dt>
+<dd>
+<p>Numeric outcome column.</p>
+</dd>
+<dt>group</dt>
+<dd>
+<p>Categorical grouping column.</p>
+</dd>
+<dt>conf</dt>
+<dd>
+<p>Confidence level for group mean intervals.</p>
+</dd>
+<dt>na.rm</dt>
+<dd>
+<p>Drop incomplete rows before fitting.</p>
+</dd>
+<dt>...</dt>
+<dd>
+<p>Unused.</p>
+</dd>
+<dt>posthoc</dt>
+<dd>
+<p>Pairwise comparisons: <code>"tukey"</code> (default), <code>"games_howell"</code>,
+<code>"bonferroni"</code>, <code>"holm"</code>, or <code>"none"</code>. Intervals are simultaneous except for
+Holm, whose intervals are unadjusted.</p>
+</dd>
+<dt>var_equal</dt>
+<dd>
+<p>Report the usual F test, which assumes that the scores vary
+by the same amount in every group (default). With <code>FALSE</code>, report Welch's F
+test, which does not, and compare the pairs without that assumption too.</p>
+</dd>
+</dl><h2 id="what-you-get">What you get</h2>
+<p>A <code>linnet_anova_model</code> object. <code>$comparisons</code> holds the pairwise
+tests, <code>$welch</code> and <code>$checks</code> the robustness checks.
+</p>
+<h2 id="references">References</h2>
+<p>Tukey (1949); Games &amp; Howell (1976); Welch (1951); Brown &amp;
+Forsythe (1974).
+</p>
+<h2 id="see-also">See also</h2>
+<p><code><a href="../../linnetio/reference/factorial_anova.html">factorial_anova()</a></code> for several factors or covariates.
+</p>
+<h2 id="examples">Examples</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">anova_model</span><span class="op">(</span><span class="va">PlantGrowth</span>, outcome <span class="op">=</span> <span class="va">weight</span>, group <span class="op">=</span> <span class="va">group</span><span class="op">)</span></span>
+<span><span class="va">fit</span></span>
+<span><span class="co">#&gt; One-way ANOVA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   weight by group: F(2, 27) = 4.846, p = 0.0159</span></span>
+<span><span class="co">#&gt;   eta-squared = 0.264</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Pairwise comparisons (Tukey HSD)</span></span>
+<span><span class="co">#&gt;     trt1 - ctrl     -0.37  p = .391</span></span>
+<span><span class="co">#&gt;     trt2 - ctrl      0.49  p = .198</span></span>
+<span><span class="co">#&gt;     trt2 - trt1      0.87  p = .012</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">comparisons</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 11</span></span>
+<span><span class="co">#&gt;   group1 group2 contrast    estimate std.error statistic    df p.value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;          &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 ctrl   trt1   trt1 - ctrl   -0.371     0.279     -1.33    27  0.391 </span></span>
+<span><span class="co">#&gt; 2 ctrl   trt2   trt2 - ctrl    0.494     0.279      1.77    27  0.198 </span></span>
+<span><span class="co">#&gt; 3 trt1   trt2   trt2 - trt1    0.865     0.279      3.10    27  0.0120</span></span>
+<span><span class="co">#&gt; # ℹ 3 more variables: conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, d &lt;dbl&gt;</span></span>
+<span><span class="fu">anova_model</span><span class="op">(</span><span class="va">PlantGrowth</span>, outcome <span class="op">=</span> <span class="va">weight</span>, group <span class="op">=</span> <span class="va">group</span>, var_equal <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># Welch</span></span>
+<span><span class="co">#&gt; One-way ANOVA (Welch)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   weight by group: F(2, 17.13) = 5.181, p = 0.0174</span></span>
+<span><span class="co">#&gt;   eta-squared = 0.264</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Pairwise comparisons (Games-Howell)</span></span>
+<span><span class="co">#&gt;     trt1 - ctrl     -0.37  p = .475</span></span>
+<span><span class="co">#&gt;     trt2 - ctrl      0.49  p = .113</span></span>
+<span><span class="co">#&gt;     trt2 - trt1      0.87  p = .024</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

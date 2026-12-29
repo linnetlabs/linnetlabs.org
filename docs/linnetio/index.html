@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linnetIO | Linnet Labs</title>
+<meta name="description" content="An R package for industrial-organizational psychology: plan studies, check scales, compare groups, fit models, and report results in APA style.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="linnetIO | Linnet Labs">
+<meta property="og:description" content="An R package for industrial-organizational psychology: plan studies, check scales, compare groups, fit models, and report results in APA style.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../"><img src="../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../explorer/">Explorer</a>
+<a href="../linnetio/" aria-current="true">linnetIO</a>
+<a href="../concord/">Concord</a>
+<a href="../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../linnetio/" aria-current="page">Overview</a><ul><li><a href="#install">Install</a></li><li><a href="#a-small-reproducible-example">A small, reproducible example</a></li><li><a href="#an-app-for-the-same-methods">An app for the same methods</a></li><li><a href="#function-guide">Function guide</a></li><li><a href="#data-and-reproducibility">Data and reproducibility</a></li><li><a href="#license">License</a></li></ul></li><li><a href="../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../linnetio/reference/">All functions</a></li><li><a href="../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>linnetIO</h1>
+
+<p class="lead"><code>linnetIO</code> provides R functions for study planning, measurement, group comparisons, team agreement, resampling, and selection analyses. Functions that work with columns accept bare names. Result objects provide printed summaries and structured values for later analysis.</p>
+<h2 id="install">Install</h2>
+<p>linnetIO is not yet on CRAN, the public library of R packages. This line works as soon as it is.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"linnetIO"</span><span class="op">)</span></span></code></pre></div>
+<p>Optional analyses may ask you to install an additional package such as <code>psych</code>, <code>lavaan</code>, or <code>lme4</code>. Their help pages identify those requirements.</p>
+<h2 id="a-small-reproducible-example">A small, reproducible example</h2>
+<p>The example uses <code>mtcars</code>, which ships with R. It compares fuel economy between the two transmission groups. Treat it as a demonstration of the interface, not as evidence about modern vehicles.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../linnetio/reference/compare_groups.html">compare_groups</a></span><span class="op">(</span><span class="va">mtcars</span>, outcome <span class="op">=</span> <span class="va">mpg</span>, group <span class="op">=</span> <span class="va">am</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Group comparison ─────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Hedges g = 1.44 (large)</span></span>
+<span><span class="co">#&gt;   Observed mean: 1 &gt; 0</span></span>
+<span><span class="co">#&gt;   95% CI [0.64, 2.24]   (excludes zero)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Cohen's d   1.48  [0.65, 2.30]</span></span>
+<span><span class="co">#&gt;   Welch Two Sample t-test: t = 3.77, p = 0.00137</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Effect-size categories are descriptive conventions. Report the estimate and interval.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  Cohen (1988); Hedges (1981). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span>    <span class="co"># effect estimates and intervals</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
+<span><span class="co">#&gt;   term     estimate conf.low conf.high interpretation contrast</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;   </span></span>
+<span><span class="co">#&gt; 1 Cohen d      1.48    0.652      2.30 large          1 - 0   </span></span>
+<span><span class="co">#&gt; 2 Hedges g     1.44    0.639      2.24 large          1 - 0</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span>  <span class="co"># one-row summary</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 7</span></span>
+<span><span class="co">#&gt;   effect   estimate conf.low conf.high ci_excludes_zero p.value contrast</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;lgl&gt;              &lt;dbl&gt; &lt;chr&gt;   </span></span>
+<span><span class="co">#&gt; 1 Hedges g     1.44    0.639      2.24 TRUE             0.00137 1 - 0</span></span>
+<span></span>
+<span><span class="fu"><a href="../linnetio/reference/linnet_citations.html">linnet_citations</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cohen J (1988). _Statistical Power Analysis for the Behavioral</span></span>
+<span><span class="co">#&gt; Sciences_, 2nd edition. Lawrence Erlbaum Associates.</span></span>
+<span><span class="co">#&gt; Hedges L (1981). "Distribution theory for Glass's estimator of</span></span>
+<span><span class="co">#&gt; effect size and related estimators." _Journal of Educational</span></span>
+<span><span class="co">#&gt; Statistics_, *6*(2), 107-128. doi:10.3102/10769986006002107</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.3102/10769986006002107&gt;.</span></span>
+<span><span class="co">#&gt; Welch B (1947). "The generalization of 'Student's' problem when</span></span>
+<span><span class="co">#&gt; several different population variances are involved."</span></span>
+<span><span class="co">#&gt; _Biometrika_, *34*(1-2), 28-35. doi:10.1093/biomet/34.1-2.28</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1093/biomet/34.1-2.28&gt;.</span></span></code></pre></div>
+<p>Check which group is first before interpreting the sign of an effect. A confidence interval and a p-value answer different questions; keep both the estimate and its uncertainty in a report. Run <code><a href="../linnetio/guides/linnetIO.html">vignette("linnetIO", package = "linnetIO")</a></code> for a fuller study and a reference-group example.</p>
+<h2 id="an-app-for-the-same-methods">An app for the same methods</h2>
+<p><a href="../explorer/">Linnet Explorer</a> runs these functions for you. It asks what you want to find out, reads your file, and writes the report. You need no code.</p>
+<h2 id="function-guide">Function guide</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Question</th>
+<th>Start with</th>
+</tr></thead><tbody><tr><td>Which analysis fits my question?</td>
+<td>
+<code><a href="../linnetio/reference/launch_linnet.html">launch_linnet()</a></code>, then <strong>Plan my analysis</strong>
+</td>
+</tr><tr><td>How many participants do I need?</td>
+<td>
+<code><a href="../linnetio/reference/plan_study.html">plan_study()</a></code>, <code><a href="../linnetio/reference/plan_study.html">plan_ttest()</a></code>, <code><a href="../linnetio/reference/plan_study.html">plan_correlation()</a></code>
+</td>
+</tr><tr><td>Are these items suitable for a composite?</td>
+<td>
+<code><a href="../linnetio/reference/reliability.html">reliability()</a></code>, <code><a href="../linnetio/reference/item_analysis.html">item_analysis()</a></code>, <code><a href="../linnetio/reference/how_many_factors.html">how_many_factors()</a></code>
+</td>
+</tr><tr><td>Which items belong together?</td>
+<td>
+<code><a href="../linnetio/reference/efa.html">efa()</a></code>, <code><a href="../linnetio/reference/cfa.html">cfa()</a></code>
+</td>
+</tr><tr><td>How do I turn items into a scale score?</td>
+<td>
+<code><a href="../linnetio/reference/reverse_score.html">reverse_score()</a></code>, <code><a href="../linnetio/reference/score_scale.html">score_scale()</a></code>
+</td>
+</tr><tr><td>What do the variables look like?</td>
+<td>
+<code><a href="../linnetio/reference/describe_variables.html">describe_variables()</a></code>, <code><a href="../linnetio/reference/frequencies.html">frequencies()</a></code>, <code><a href="../linnetio/reference/describe_scale.html">describe_scale()</a></code>, <code><a href="../linnetio/reference/cor_table.html">cor_table()</a></code>
+</td>
+</tr><tr><td>Are two categories related?</td>
+<td><code><a href="../linnetio/reference/crosstab.html">crosstab()</a></code></td>
+</tr><tr><td>How large is a group difference?</td>
+<td><code><a href="../linnetio/reference/compare_groups.html">compare_groups()</a></code></td>
+</tr><tr><td>Do several factors, or a covariate, matter?</td>
+<td><code><a href="../linnetio/reference/factorial_anova.html">factorial_anova()</a></code></td>
+</tr><tr><td>Do scores change across repeated measures?</td>
+<td><code><a href="../linnetio/reference/repeated_anova.html">repeated_anova()</a></code></td>
+</tr><tr><td>Do the groups differ in rank?</td>
+<td><code><a href="../linnetio/reference/rank_test.html">rank_test()</a></code></td>
+</tr><tr><td>What predicts a yes or no outcome?</td>
+<td><code><a href="../linnetio/reference/logistic_regression.html">logistic_regression()</a></code></td>
+</tr><tr><td>Can individual ratings be aggregated to teams?</td>
+<td>
+<code><a href="../linnetio/reference/agreement.html">agreement()</a></code>, <code><a href="../linnetio/reference/design_effect.html">design_effect()</a></code>
+</td>
+</tr><tr><td>Does a predictor interact with a moderator?</td>
+<td>
+<code><a href="../linnetio/reference/moderation.html">moderation()</a></code>, <code><a href="../linnetio/reference/probe_interaction.html">probe_interaction()</a></code>
+</td>
+</tr><tr><td>Does the match between two commensurate ratings matter?</td>
+<td><code><a href="../linnetio/reference/congruence.html">congruence()</a></code></td>
+</tr><tr><td>How sensitive is a result to analysis choices?</td>
+<td><code><a href="../linnetio/reference/multiverse.html">multiverse()</a></code></td>
+</tr><tr><td>What could a selection procedure change?</td>
+<td>
+<code><a href="../linnetio/reference/adverse_impact.html">adverse_impact()</a></code>, <code><a href="../linnetio/reference/utility_analysis.html">utility_analysis()</a></code>, <code><a href="../linnetio/reference/taylor_russell.html">taylor_russell()</a></code>
+</td>
+</tr><tr><td>How do I score the public-domain IPIP-NEO-120?</td>
+<td><code><a href="../linnetio/reference/score_ipip_neo.html">score_ipip_neo()</a></code></td>
+</tr><tr><td>How do I write up a result?</td>
+<td>
+<code><a href="../linnetio/reference/write_up.html">write_up()</a></code>, <code><a href="../linnetio/reference/save_report.html">save_report()</a></code>
+</td>
+</tr><tr><td>Which method references did I use?</td>
+<td><code><a href="../linnetio/reference/linnet_citations.html">linnet_citations()</a></code></td>
+</tr></tbody></table></div><p>The team-agreement vignette (<code><a href="../linnetio/guides/team-agreement.html">vignette("team-agreement", package = "linnetIO")</a></code>) explains the rating scale, missing responses, team sizes, and interpretation of <code>rwg(j)</code>, ICC(1), and ICC(2). The inference vignette (<code><a href="../linnetio/guides/inference.html">vignette("inference", package = "linnetIO")</a></code>) covers effect direction, intervals, and reproducible resampling. The response-surface vignette explains a rating-match analysis, and the IPIP-NEO-120 vignette covers input checks, scoring, and missing-data choices.</p>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The bundled <code>ipip_neo_sample</code> is synthetic. <code><a href="../linnetio/reference/download_ipip_neo.html">download_ipip_neo()</a></code> fetches the separate public-domain response corpus on demand; it is never needed to run the vignettes. The IPIP-NEO-120 scoring key and taxonomy are documented in the package data help pages. Record the item version and scoring choices when reporting results.</p>
+<p>For a reproducible analysis, save your code, record the package version with <code>packageVersion("linnetIO")</code>, and set a seed for resampling methods. Use <code><a href="../linnetio/reference/linnet_citations.html">linnet_citations()</a></code> to collect method references, then verify the final bibliography against the methods you actually report.</p>
+<h2 id="license">License</h2>
+<p>MIT © Ben Wiseman.</p>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../explorer/">Linnet Explorer</a></li><li><a href="../linnetio/">linnetIO</a></li><li><a href="../concord/">Concord</a></li><li><a href="../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test a rating match with response-surface analysis | linnetIO, Linnet Labs</title>
+<meta name="description" content="Sometimes the question is whether two ratings match, rather than whether either rating predicts an outcome alone.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/guides/response-surface.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/guides/response-surface.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="Test a rating match with response-surface analysis | linnetIO, Linnet Labs">
+<meta property="og:description" content="Sometimes the question is whether two ratings match, rather than whether either rating predicts an outcome alone.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html">When can ratings be aggregated to teams?</a></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html" aria-current="page">Test a rating match</a><ul><li><a href="#check-that-the-ratings-are-commensurate">Check that the ratings are commensurate</a></li><li><a href="#fit-and-inspect-the-surface">Fit and inspect the surface</a></li><li><a href="#visualize-and-report">Visualize and report</a></li></ul></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>Test a rating match with response-surface analysis</h1>
+
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span></code></pre></div>
+<p>Sometimes the question is whether two ratings <strong>match</strong>, rather than whether either rating predicts an outcome alone. A simple difference score loses information about which rating is higher and how the outcome changes across the two-dimensional surface. <code><a href="../../linnetio/reference/congruence.html">congruence()</a></code> fits a second-order polynomial to keep those features visible.</p>
+<h2 id="check-that-the-ratings-are-commensurate">Check that the ratings are commensurate</h2>
+<p>A match has a sensible interpretation only if <code>x</code> and <code>y</code> measure the same construct on the same response scale. Here both are 1–5 ratings of one competency. The outcome is simulated performance. The data deliberately contain a mismatch effect; they are not evidence about real supervisors or employees.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">104</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">100</span></span>
+<span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  self <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  supervisor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">ratings</span><span class="op">$</span><span class="va">performance</span> <span class="op">&lt;-</span> <span class="fl">6</span> <span class="op">-</span> <span class="fl">0.55</span> <span class="op">*</span> <span class="op">(</span><span class="va">ratings</span><span class="op">$</span><span class="va">self</span> <span class="op">-</span> <span class="va">ratings</span><span class="op">$</span><span class="va">supervisor</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">ratings</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       self         supervisor     performance    </span></span>
+<span><span class="co">#&gt;  Min.   :1.027   Min.   :1.012   Min.   :-1.750  </span></span>
+<span><span class="co">#&gt;  1st Qu.:1.930   1st Qu.:1.977   1st Qu.: 3.031  </span></span>
+<span><span class="co">#&gt;  Median :2.797   Median :2.956   Median : 4.814  </span></span>
+<span><span class="co">#&gt;  Mean   :2.916   Mean   :2.959   Mean   : 4.166  </span></span>
+<span><span class="co">#&gt;  3rd Qu.:3.951   3rd Qu.:3.971   3rd Qu.: 5.689  </span></span>
+<span><span class="co">#&gt;  Max.   :4.994   Max.   :4.967   Max.   : 7.371</span></span></code></pre></div>
+<p>Before fitting real data, inspect missingness, ranges, and how many observations lie near each corner of the rating space. A curved surface can be unstable when nearly everyone gives the same rating or the two columns are almost identical.</p>
+<h2 id="fit-and-inspect-the-surface">Fit and inspect the surface</h2>
+<p><code>center = "scale"</code> uses the midpoint of the common 1–5 scale. The function reports four surface parameters, the overall curvature test, and bootstrap confidence intervals. This vignette uses 199 bootstrap replicates to keep the example fast; use many more for a final interval and report the chosen count.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/congruence.html">congruence</a></span><span class="op">(</span><span class="va">ratings</span>, x <span class="op">=</span> <span class="va">self</span>, y <span class="op">=</span> <span class="va">supervisor</span>,</span>
+<span>                  outcome <span class="op">=</span> <span class="va">performance</span>, center <span class="op">=</span> <span class="st">"scale"</span>,</span>
+<span>                  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">104</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Response-surface analysis: self and supervisor predicting performance ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Surface interpretation: negative a4; the congruence hypothesis is supported</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Smaller differences between self and supervisor are associated with higher performance (a4 = -2.28).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Surface parameters (95% bootstrap CIs, 199 resamples, seed 104)</span></span>
+<span><span class="co">#&gt;     a1 combined predictor level                    -0.02  [-0.26, 0.14]</span></span>
+<span><span class="co">#&gt;     a2 curvature along the line of agreement       -0.08  [-0.27, 0.13]</span></span>
+<span><span class="co">#&gt;     a3 direction of predictor difference           -0.08  [-0.27, 0.09]</span></span>
+<span><span class="co">#&gt;     a4 curvature along the line of disagreement    -2.28  [-2.50, -2.05]  significant</span></span>
+<span><span class="co">#&gt;   (a4 tests the congruence hypothesis; a1–a3 describe other surface features.)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Surface curvature test: F(3, 94) = 207.62, p = 2.5e-41,  incremental R² = 0.86</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   "significant" = the 95% bootstrap CI does not contain 0 (a1–a4 are CI-based; they have no single p-value).</span></span>
+<span><span class="co">#&gt;   For a4: negative values indicate higher outcomes near agreement; positive values indicate higher outcomes with larger differences.</span></span>
+<span><span class="co">#&gt; Cite:  Edwards &amp; Parry (1993); Shanock et al. (2010). linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 4 × 6</span></span>
+<span><span class="co">#&gt;   term  meaning                estimate conf.low conf.high ci_excludes_zero</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt;                     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;lgl&gt;           </span></span>
+<span><span class="co">#&gt; 1 a1    combined predictor le…  -0.0170   -0.258    0.135  FALSE           </span></span>
+<span><span class="co">#&gt; 2 a2    curvature along the l…  -0.0846   -0.274    0.126  FALSE           </span></span>
+<span><span class="co">#&gt; 3 a3    direction of predicto…  -0.0848   -0.267    0.0884 FALSE           </span></span>
+<span><span class="co">#&gt; 4 a4    curvature along the l…  -2.28     -2.50    -2.05   TRUE</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 13</span></span>
+<span><span class="co">#&gt;   congruence_hypothesis_supp…¹ any_surface_effect verdict    a4 a4_conf.low</span></span>
+<span><span class="co">#&gt;   &lt;lgl&gt;                        &lt;lgl&gt;              &lt;chr&gt;   &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 TRUE                         TRUE               congru… -2.28       -2.50</span></span>
+<span><span class="co">#&gt; # ℹ abbreviated name: ¹​congruence_hypothesis_supported</span></span>
+<span><span class="co">#&gt; # ℹ 8 more variables: a4_conf.high &lt;dbl&gt;, curvature_F &lt;dbl&gt;,</span></span>
+<span><span class="co">#&gt; #   curvature_p &lt;dbl&gt;, incremental_r2 &lt;dbl&gt;, n &lt;int&gt;, n_boot &lt;dbl&gt;,</span></span>
+<span><span class="co">#&gt; #   conf &lt;dbl&gt;, seed &lt;int&gt;</span></span></code></pre></div>
+<p>Read the terms in the context of the centered surface:</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Term</th>
+<th>Along which line?</th>
+<th>Main question</th>
+</tr></thead><tbody><tr><td><code>a1</code></td>
+<td>Equal ratings</td>
+<td>Does the outcome rise as both ratings rise together?</td>
+</tr><tr><td><code>a2</code></td>
+<td>Equal ratings</td>
+<td>Is that relationship curved?</td>
+</tr><tr><td><code>a3</code></td>
+<td>Opposing ratings</td>
+<td>Does it matter which rater is higher?</td>
+</tr><tr><td><code>a4</code></td>
+<td>Opposing ratings</td>
+<td>Does the outcome change as the ratings move apart?</td>
+</tr></tbody></table></div><p>A negative <code>a4</code> is compatible with lower outcomes as ratings diverge in this simulation. Look at its interval and the overall curvature result before stating a conclusion. The automatic verdict is a compact reading aid; the surface, data coverage, and study design determine what you can claim.</p>
+<h2 id="visualize-and-report">Visualize and report</h2>
+<p>If <code>ggplot2</code> is installed, <code>ggplot2::autoplot(fit)</code> constructs a response- surface figure. Use <code><a href="../../linnetio/reference/ggsave_linnet.html">ggsave_linnet()</a></code> for an export with explicit dimensions and device settings. The plot should accompany the numerical results, not replace them.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../../linnetio/reference/ggsave_linnet.html">ggsave_linnet</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"response-surface.pdf"</span>, medium <span class="op">=</span> <span class="st">"journal"</span><span class="op">)</span></span></code></pre></div>
+<p>Report the two rating sources, common scale, outcome, centering rule, complete sample size, bootstrap method and seed, four surface parameters with intervals, and overall curvature test. Discuss whether the observed rating range supports the shape you interpret. An association between rating match and outcome is not, by itself, evidence that changing the match would change the outcome.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="../../linnetio/reference/linnet_citations.html">linnet_citations</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Efron B (1979). "Bootstrap methods: Another look at the</span></span>
+<span><span class="co">#&gt; jackknife." _The Annals of Statistics_, *7*(1), 1-26.</span></span>
+<span><span class="co">#&gt; doi:10.1214/aos/1176344552</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1214/aos/1176344552&gt;.</span></span>
+<span><span class="co">#&gt; Davison A, Hinkley D (1997). _Bootstrap Methods and Their</span></span>
+<span><span class="co">#&gt; Application_. Cambridge University Press.</span></span>
+<span><span class="co">#&gt; Edwards J, Parry M (1993). "On the use of polynomial regression</span></span>
+<span><span class="co">#&gt; equations as an alternative to difference scores in organizational</span></span>
+<span><span class="co">#&gt; research." _Academy of Management Journal_, *36*(6), 1577-1613.</span></span>
+<span><span class="co">#&gt; doi:10.2307/256822 &lt;https://doi.org/10.2307/256822&gt;.</span></span>
+<span><span class="co">#&gt; Shanock L, Baran B, Gentry W, Pattison S, Heggestad E (2010).</span></span>
+<span><span class="co">#&gt; "Polynomial regression with response surface analysis: A powerful</span></span>
+<span><span class="co">#&gt; approach for examining moderation and overcoming limitations of</span></span>
+<span><span class="co">#&gt; difference scores." _Journal of Business and Psychology_, *25*(4),</span></span>
+<span><span class="co">#&gt; 543-554. doi:10.1007/s10869-010-9183-4</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1007/s10869-010-9183-4&gt;.</span></span>
+<span><span class="co">#&gt; Humberg S, Nestler S, Back M (2019). "Response surface analysis in</span></span>
+<span><span class="co">#&gt; personality and social psychology: Checklist and clarifications</span></span>
+<span><span class="co">#&gt; for the case of congruence hypotheses." _Social Psychological and</span></span>
+<span><span class="co">#&gt; Personality Science_, *10*(3), 409-419.</span></span>
+<span><span class="co">#&gt; doi:10.1177/1948550618757600</span></span>
+<span><span class="co">#&gt; &lt;https://doi.org/10.1177/1948550618757600&gt;.</span></span></code></pre></div>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+

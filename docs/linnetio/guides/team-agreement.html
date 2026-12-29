@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When can ratings be aggregated to teams? | linnetIO, Linnet Labs</title>
+<meta name="description" content="A team mean makes sense only if it answers your research question and the ratings support treating the team as a unit.">
+<link rel="canonical" href="https://linnetlabs.org/linnetio/guides/team-agreement.html">
+<meta property="og:url" content="https://linnetlabs.org/linnetio/guides/team-agreement.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linnet Labs">
+<meta property="og:title" content="When can ratings be aggregated to teams? | linnetIO, Linnet Labs">
+<meta property="og:description" content="A team mean makes sense only if it answers your research question and the ratings support treating the team as a unit.">
+<meta property="og:image" content="https://linnetlabs.org/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffaf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="brand" href="../../"><img src="../../assets/icon.svg" width="34" height="34" alt="">Linnet Labs</a>
+<nav aria-label="Tools">
+<a href="../../explorer/">Explorer</a>
+<a href="../../linnetio/" aria-current="true">linnetIO</a>
+<a href="../../concord/">Concord</a>
+<a href="../../squawkbox/">Squawkbox</a>
+</nav>
+<a class="out" href="https://withlinnet.com">withlinnet.com<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
+</div></header>
+<div class="in doc">
+<div><details class="side" open><summary>linnetIO: contents</summary><nav aria-label="linnetIO"><ul><li><a href="../../linnetio/">Overview</a></li><li><a href="../../linnetio/guides/linnetIO.html">From study question to report</a></li><li><a href="../../linnetio/guides/team-agreement.html" aria-current="page">When can ratings be aggregated to teams?</a><ul><li><a href="#what-the-indices-ask">What the indices ask</a></li><li><a href="#run-the-analysis">Run the analysis</a></li><li><a href="#missing-ratings-and-small-teams">Missing ratings and small teams</a></li><li><a href="#report-enough-detail-to-reproduce-the-judgment">Report enough detail to reproduce the judgment</a></li></ul></li><li><a href="../../linnetio/guides/inference.html">Effects, intervals, and resampling</a></li><li><a href="../../linnetio/guides/response-surface.html">Test a rating match</a></li><li><a href="../../linnetio/guides/ipip-scoring.html">Score and audit the IPIP-NEO-120</a></li><li><a href="../../linnetio/reference/">All functions</a></li><li><a href="../../linnetio/news.html">News</a></li></ul></nav></details>
+<script>if (matchMedia("(max-width: 56rem)").matches) document.currentScript.previousElementSibling.open = false</script>
+</div>
+<main id="main">
+<h1>When can ratings be aggregated to teams?</h1>
+
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">linnetIO</span><span class="op">)</span></span></code></pre></div>
+<p>A team mean makes sense only if it answers your research question and the ratings support treating the team as a unit. <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> puts several useful pieces of evidence in one result. This article shows how to read them, with <strong>synthetic</strong> data that include both consistent and inconsistent teams.</p>
+<h2 id="what-the-indices-ask">What the indices ask</h2>
+<div class="table" tabindex="0"><table><thead><tr><th>Index</th>
+<th>Question it addresses</th>
+<th>Scope</th>
+</tr></thead><tbody><tr><td>
+<code>rwg</code> or <code>rwg(j)</code>
+</td>
+<td>Are raters within a team more similar than a stated null distribution predicts?</td>
+<td>Each team</td>
+</tr><tr><td><code>awg</code></td>
+<td>How much do raters agree relative to a maximum-disagreement reference?</td>
+<td>Each team</td>
+</tr><tr><td>ICC(1)</td>
+<td>How much of the observed variance lies between teams?</td>
+<td>All teams</td>
+</tr><tr><td>ICC(2)</td>
+<td>How reliable are the observed team means?</td>
+<td>All teams</td>
+</tr></tbody></table></div><p>These are complementary checks. A high within-team index can coexist with a low ICC(2) when team means are hard to distinguish. Conversely, an ICC alone does not show whether every team agrees internally. The package prints an overall heuristic, but your substantive case and per-team results still matter.</p>
+<h2 id="run-the-analysis">Run the analysis</h2>
+<p>The response options are 1 through 5. State that scale explicitly: if nobody selected an endpoint, inferring the scale from observed values would change the null variance used by <code>rwg(j)</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">17</span><span class="op">)</span></span>
+<span><span class="va">team</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>, <span class="st">"E"</span>, <span class="st">"F"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">centers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2.2</span>, <span class="fl">3</span>, <span class="fl">3.8</span>, <span class="fl">4.2</span>, <span class="fl">3</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.2</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.4</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">item</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">team</span><span class="op">)</span>, <span class="va">centers</span>, <span class="va">spread</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">team</span>, climate_1 <span class="op">=</span> <span class="fu">item</span><span class="op">(</span><span class="op">)</span>, climate_2 <span class="op">=</span> <span class="fu">item</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                      climate_3 <span class="op">=</span> <span class="fu">item</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/agreement.html">agreement</a></span><span class="op">(</span><span class="va">ratings</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">climate_1</span>, <span class="va">climate_2</span>, <span class="va">climate_3</span><span class="op">)</span>,</span>
+<span>                 group <span class="op">=</span> <span class="va">team</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Within-team agreement: climate_1, climate_2, climate_3 (3 items, 1-5 scale) ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Aggregation assessment: supported by the specified criteria</span></span>
+<span><span class="co">#&gt;   Within-team agreement and reliability of team means meet the specified criteria.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   rwg(j)  0.93  median   (5 of 6 teams with an estimate ≥ 0.70)</span></span>
+<span><span class="co">#&gt;            [auto-picked: 3 items of one scale → the multi-item version]</span></span>
+<span><span class="co">#&gt;   ICC(1)   0.85  → share of variation that is between teams</span></span>
+<span><span class="co">#&gt;   ICC(2)   0.99  → reliability of the team averages (≥ 0.70 is the usual bar)</span></span>
+<span><span class="co">#&gt;   awg      0.79  → a second method that needs no null assumption</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Teams that disagree internally (report, don't average silently):</span></span>
+<span><span class="co">#&gt;   F (rwg(j) = 0.59)</span></span>
+<span><span class="co">#&gt;   • Bands ('strong'/'weak') are conventions, not pass/fail cutoffs — report the value (0.70 is the moderate/strong boundary).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   tidy(x)  → per-team estimates + flags     glance(x) → one-row summary + ICC</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Cite:  James, Demaree &amp; Wolf (1984); Shrout &amp; Fleiss (1979); Brown &amp; Hauenstein (2005); </span></span>
+<span><span class="co">#&gt;        run linnet_citations() for BibTeX.</span></span>
+<span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────────────</span></span></code></pre></div>
+<p><code><a href="https://generics.r-lib.org/reference/tidy.html">tidy()</a></code> has a row for each team and statistic. Preserve the <code>n_raters</code> and <code>flag</code> columns when you review the result; a median across teams can hide a team that does not meet the measurement standard.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">team_results</span> <span class="op">&lt;-</span> <span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">team_results</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"statistic"</span>, <span class="st">"n_raters"</span>, <span class="st">"estimate"</span>, <span class="st">"flag"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 12 × 5</span></span>
+<span><span class="co">#&gt;    group statistic n_raters estimate flag </span></span>
+<span><span class="co">#&gt;    &lt;chr&gt; &lt;chr&gt;        &lt;int&gt;    &lt;dbl&gt; &lt;chr&gt;</span></span>
+<span><span class="co">#&gt;  1 A     rwg_j           12    0.939 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  2 A     awg             12    0.792 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  3 B     rwg_j           12    0.952 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  4 B     awg             12    0.855 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  5 C     rwg_j           12    0.781 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  6 C     awg             12    0.559 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  7 D     rwg_j           12    0.932 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  8 D     awg             12    0.803 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  9 E     rwg_j           12    0.938 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt; 10 E     awg             12    0.783 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt; 11 F     rwg_j           12    0.595 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt; 12 F     awg             12    0.376 &lt;NA&gt;</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 14</span></span>
+<span><span class="co">#&gt;   n_groups n_total statistic null_used scale median_estimate pct_above_70</span></span>
+<span><span class="co">#&gt;      &lt;int&gt;   &lt;int&gt; &lt;chr&gt;     &lt;chr&gt;     &lt;chr&gt;           &lt;dbl&gt;        &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1        6      72 rwg_j     uniform   1-5             0.935        0.833</span></span>
+<span><span class="co">#&gt; # ℹ 7 more variables: icc1 &lt;dbl&gt;, icc2 &lt;dbl&gt;, aggregation_supported &lt;lgl&gt;,</span></span>
+<span><span class="co">#&gt; #   f &lt;dbl&gt;, df1 &lt;dbl&gt;, df2 &lt;dbl&gt;, p &lt;dbl&gt;</span></span></code></pre></div>
+<p>The <code>aggregation_supported</code> value in <code><a href="https://generics.r-lib.org/reference/glance.html">glance()</a></code> is a screening rule. It is not a statistical test of your theory, and it cannot repair an unsuitable item or an inappropriate grouping variable. If a team is flagged, inspect its response pattern before deciding how to report it.</p>
+<h2 id="missing-ratings-and-small-teams">Missing ratings and small teams</h2>
+<p>An absent item response changes the number of ratings available to an index. A team with one rater cannot show within-team agreement at all. The function retains small teams and flags them rather than silently discarding them. Set <code>min_raters</code> to the threshold you chose for the study, and report how many teams fall below it.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">with_small_team</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="va">ratings</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>team <span class="op">=</span> <span class="st">"G"</span>, climate_1 <span class="op">=</span> <span class="fl">4</span>, climate_2 <span class="op">=</span> <span class="fl">4</span>, climate_3 <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">small_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../linnetio/reference/agreement.html">agreement</a></span><span class="op">(</span><span class="va">with_small_team</span>,</span>
+<span>                       items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">climate_1</span>, <span class="va">climate_2</span>, <span class="va">climate_3</span><span class="op">)</span>,</span>
+<span>                       group <span class="op">=</span> <span class="va">team</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, min_raters <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html">subset</a></span><span class="op">(</span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">small_fit</span><span class="op">)</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"G"</span>,</span>
+<span>       select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">statistic</span>, <span class="va">n_raters</span>, <span class="va">estimate</span>, <span class="va">flag</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span><span class="co">#&gt;   group statistic n_raters estimate flag        </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;chr&gt;        &lt;int&gt;    &lt;dbl&gt; &lt;chr&gt;       </span></span>
+<span><span class="co">#&gt; 1 G     rwg_j            1       NA single-rater</span></span>
+<span><span class="co">#&gt; 2 G     awg              1       NA single-rater</span></span></code></pre></div>
+<p>Decide how to handle missing data before looking at the indices. <code>na.rm = TRUE</code> uses the available ratings; it does not impute missing answers. If missingness is related to team or outcome, discuss that limitation and consider a sensitivity analysis.</p>
+<h2 id="report-enough-detail-to-reproduce-the-judgment">Report enough detail to reproduce the judgment</h2>
+<p>Name the construct and items, the exact response scale, the null distribution (default <code>"uniform"</code>), team counts and sizes, and the distribution of within-team estimates. Give ICC(1) and ICC(2) with the method you used to compute them. Explain any exclusions or flagged teams. Avoid turning a conventional cutoff such as .70 into a claim that aggregation is automatically valid.</p>
+<p><code><a href="../../linnetio/reference/agreement_verbs.html">rwg()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">rwg_j()</a></code>, <code><a href="../../linnetio/reference/agreement_verbs.html">awg()</a></code>, and <code><a href="../../linnetio/reference/agreement_verbs.html">icc()</a></code> expose the separate calculations when a reviewer asks for one index. <code><a href="../../linnetio/reference/agreement.html">agreement()</a></code> is the convenient combined entry point. <code>linnet_citations(format = "text")</code> lists the method references used in this session.</p>
+
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="foot-line">Linnet Labs is part of <a href="https://withlinnet.com">Linnet</a>, fair psychometrics for better teams.</p>
+<ul><li><a href="../../explorer/">Linnet Explorer</a></li><li><a href="../../linnetio/">linnetIO</a></li><li><a href="../../concord/">Concord</a></li><li><a href="../../squawkbox/">Squawkbox</a></li><li><a href="https://github.com/linnetlabs">GitHub</a></li><li><a href="https://withlinnet.com">withlinnet.com</a></li></ul>
+<small>The four tools are free under the MIT license.</small>
+</div></footer>
+</body>
+</html>
+
