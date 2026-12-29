@@ -53,7 +53,7 @@ the curve above it.
 <code class="sourceCode R"><span><span class="co">## S3 method for class 'linnet_multiverse'</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"curve"</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"curve"</span>, <span class="st">"null_envelope"</span><span class="op">)</span>,</span>
 <span>  dark <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ci <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  max_choice_rows <span class="op">=</span> <span class="fl">14L</span>,</span>
@@ -70,8 +70,18 @@ the curve above it.
 </dd>
 <dt>type</dt>
 <dd>
-<p>The figure to draw. <code>"curve"</code> (default) is the two-panel
-specification curve described above.</p>
+<p>Which figure to draw. <code>"curve"</code> (default) is the two-panel
+specification curve described above and is unchanged. <code>"null_envelope"</code> is
+the <strong>specification-null rank-funnel</strong>, after Figure 3 of Simonsohn, Simmons &amp;
+Nelson (2020): the same observed sorted estimate
+curve (with its confidence interval) in the foreground, over a grey
+permutation-null band whose bounds at each rank position are the pointwise
+2.5th and 97.5th percentiles of the sorted null curves from
+<code>multiverse(..., n_perm =)</code>. A rug under the axis (and the curve leaving the
+band) marks the ranks where the observed estimate escapes the band. The
+band is a <em>descriptive</em> pointwise envelope, not a familywise decision rule.
+A curve inside it remains compatible with the permutation results. Requires the
+object to carry permutation inference.</p>
 </dd>
 <dt>dark</dt>
 <dd>
@@ -105,7 +115,8 @@ object in plain language.</p>
 </dl><h2 id="what-you-get">What you get</h2>
 <p>A printable two-panel object (the curve over the choice matrix). It
 renders with <code><a href="https://rdrr.io/r/base/print.html">print()</a></code> and with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggplot2::ggsave()</a></code> via the <code>ragg</code> device.
-When only the curve is wanted, see Details.
+When only the curve is wanted, see Details. <code>type = "null_envelope"</code> gives a
+<a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot2::ggplot</a>.
 </p>
 <h2 id="details">Details</h2>
 <p>This figure is deliberately <strong>unranked</strong>: no single "best" specification is
@@ -152,10 +163,19 @@ stated in its label, never left implicit.
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggsave</a></span><span class="op">(</span><span class="va">file</span>, <span class="va">p</span>, width <span class="op">=</span> <span class="fl">180</span>, height <span class="op">=</span> <span class="fl">130</span>,</span>
 <span>          units <span class="op">=</span> <span class="st">"mm"</span>, dpi <span class="op">=</span> <span class="fl">300</span>, device <span class="op">=</span> <span class="fu">ragg</span><span class="fu">::</span><span class="va"><a href="https://ragg.r-lib.org/reference/agg_png.html">agg_png</a></span><span class="op">)</span></span>
 <span> <span class="op">}</span></span>
+<span></span>
+<span> <span class="co"># would chance give such a curve? Shuffle x and draw the curves it gives</span></span>
+<span> <span class="va">mv_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="multiverse.html">multiverse</a></span><span class="op">(</span></span>
+<span>  <span class="va">d</span>, outcome <span class="op">=</span> <span class="va">engagement</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">autonomy_self</span>, <span class="va">autonomy_peer</span><span class="op">)</span>,</span>
+<span>  controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">tenure</span><span class="op">)</span>, n_perm <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span></span>
+<span> <span class="op">)</span></span>
+<span> <span class="va">p_null</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">mv_null</span>, type <span class="op">=</span> <span class="st">"null_envelope"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r" tabindex="0">
 <code class="sourceCode R"><span><span class="va">p</span></span></code></pre></div>
-<figure class="figure plot"><a href="ref-autoplot-linnet_multiverse-unnamed-chunk-4-1.png"><img src="ref-autoplot-linnet_multiverse-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
+<figure class="figure plot"><a href="ref-autoplot-linnet_multiverse-unnamed-chunk-4-1.png"><img src="ref-autoplot-linnet_multiverse-unnamed-chunk-4-1.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r" tabindex="0">
+<code class="sourceCode R"><span><span class="va">p_null</span></span></code></pre></div>
+<figure class="figure plot"><a href="ref-autoplot-linnet_multiverse-unnamed-chunk-4-2.png"><img src="ref-autoplot-linnet_multiverse-unnamed-chunk-4-2.png" width="1330" height="836" alt="Figure drawn by this example" loading="lazy"></a></figure>
 </main>
 </div>
 <footer class="foot"><div class="in">

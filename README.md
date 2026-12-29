@@ -14,6 +14,7 @@ script, and it loads nothing from other servers.
 | --- | --- |
 | The home page | `src/home.html` |
 | The Explorer page | `src/explorer.html` |
+| The two plots on the linnetIO page | `src/plots.Rmd` |
 | A guide, help page, or the news of linnetIO | the linnetIO repository |
 | The Concord or Squawkbox docs | their repositories |
 | Colors and layout | `docs/assets/site.css` |

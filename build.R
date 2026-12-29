@@ -4,8 +4,8 @@
 #
 # The texts come from the four projects themselves: the guides, help pages and
 # README of linnetIO, and the Markdown files of Concord and Squawkbox, which
-# are expected next to this folder. Written for this site are only src/home.html
-# and src/explorer.html. Run examples and figures are kept in .cache/, so a
+# are expected next to this folder. Written for this site are only src/home.html,
+# src/explorer.html, and src/plots.Rmd. Run examples and figures are kept in .cache/, so a
 # second build is quick.
 
 on_cran <- FALSE      # TRUE once install.packages("linnetIO") works
@@ -248,7 +248,7 @@ examples_of <- function(topic, rd) {
   runs <- rle(skip); ends <- cumsum(runs$lengths); starts <- ends - runs$lengths + 1L
   chunks <- vapply(seq_along(ends), function(k) paste0("```{r", if (runs$values[k]) ", eval=FALSE", ", fig.cap=\"Figure drawn by this example\"}\n", paste(x[starts[k]:ends[k]], collapse = "\n"), "\n```"), "")
   # Plots that an example only stores are shown after it.
-  show <- "```{r, include=FALSE}\n.plots <- Filter(function(n) any(grepl(\"^gg|_plot$|_stack$\", class(get(n)))), ls())\n.plots <- head(.plots[order(vapply(.plots, function(n) match(n, all.names(parse(text = .code))), 1L))], 3L)\n```\n\n```{r, code=.plots, eval=length(.plots) > 0L, echo=length(.plots) > 0L, fig.cap=\"Figure drawn by this example\"}\n```"
+  show <- "```{r, include=FALSE}\n.plots <- Filter(function(n) any(grepl(\"^gg|_plot$|_stack$|_fan$\", class(get(n)))), ls())\n.plots <- head(.plots[order(vapply(.plots, function(n) match(n, all.names(parse(text = .code))), 1L))], 3L)\n```\n\n```{r, code=.plots, eval=length(.plots) > 0L, echo=length(.plots) > 0L, fig.cap=\"Figure drawn by this example\"}\n```"
   list(before = paste0("```{r, include=FALSE}\n.code <- ", paste(deparse(paste(x, collapse = "\n"), width.cutoff = 500L), collapse = ""), "\nlibrary(linnetIO)\n```"), chunks = paste(chunks, collapse = "\n\n"), after = show)
 }
 to_list <- function(tab) {
@@ -327,10 +327,10 @@ guide_page("explorer", "explorer/guide.html", "explorer")
 not_yet <- "linnetIO is not yet on CRAN, the public library of R packages. This line works as soon as it is."
 t <- text_of(file.path(io, "README.md"))
 t <- cut_between(t, "## Install\n", "\n## A small, reproducible example", paste0("## Install\n\n", if (!on_cran) paste0(not_yet, "\n\n"), "```r\ninstall.packages(\"linnetIO\")\n```\n\nOptional analyses may ask you to install an additional package such as `psych`,\n`lavaan`, or `lme4`. Their help pages identify those requirements.\n\n## A small, reproducible example"))
-t <- cut_between(t, "## Explore in Shiny\n", "\n## Function guide", "## An app for the same methods\n\n[Linnet Explorer](../explorer/) runs these functions for you. It asks what you\nwant to find out, reads your file, and writes the report. You need no code.\n\n## Function guide")
+t <- cut_between(t, "## Explore in Shiny\n", "\n## Function guide", paste0("## An app for the same methods\n\n[Linnet Explorer](../explorer/) runs these functions for you. It asks what you\nwant to find out, reads your file, and writes the report. You need no code.\n\n", text_of("src/plots.Rmd"), "\n## Function guide"))
 t <- swap(t, "```r\nlibrary(linnetIO)\n", "```{r}\nlibrary(linnetIO)\n")
 md <- run_r(t, "readme", file.path(out, "linnetio"))
-html <- color_r(pandoc(sub("^# [^\n]*\n", "", md)), "linnetio/index.html")
+html <- color_r(figures(pandoc(sub("^# [^\n]*\n", "", md), "markdown-implicit_figures-tex_math_dollars-citations+gfm_auto_identifiers"), "linnetio/index.html", file.path(out, "linnetio")), "linnetio/index.html")
 html <- sub("<p>", "<p class=\"lead\">", html, fixed = TRUE)
 add_page("linnetio/index.html", "linnetIO", paste0("<h1>linnetIO</h1>\n", finish(html, "linnetio/index.html")), "An R package for industrial-organizational psychology: plan studies, check scales, compare groups, fit models, and report results in APA style.", "linnetio")
 html <- color_r(pandoc(text_of(file.path(io, "NEWS.md"))), "linnetio/news.html")

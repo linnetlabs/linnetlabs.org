@@ -1,0 +1,41 @@
+## Two plots that show how firm a result is
+
+```{r, include=FALSE}
+library(linnetIO); library(ggplot2)
+set.seed(11); n <- 260
+true <- rnorm(n); tenure <- round(pmax(0.2, rgamma(n, 2, 0.35)), 1); age <- round(pmin(66, 24 + tenure + rgamma(n, 4, 0.35)))
+survey <- data.frame(autonomy_self = 3.4 + 0.7 * true + rnorm(n, 0, 0.5), autonomy_peer = 3.3 + 0.45 * true + rnorm(n, 0, 0.75), age, tenure, workload = 3 + rnorm(n, 0, 0.8))
+survey$engagement <- 3.5 + 0.24 * true - 0.12 * scale(survey$workload)[, 1] + 0.012 * tenure + rnorm(n, 0, 0.8)
+many <- multiverse(survey, outcome = engagement, x = c(autonomy_self, autonomy_peer), controls = c(age, tenure, workload),
+  subsets = list(no_outliers = ~ abs(scale(workload)) < 2, past_probation = ~ tenure > 0.5), n_perm = 500, seed = 7)
+band <- autoplot(many, type = "null_envelope")
+# The text below says this about the figure, so the build stops if it is no longer so.
+stopifnot(nrow(many$specs) == 64L, all(many$specs$estimate > 0), grepl("at every rank (0% of 64", gsub("\\s+", " ", band$labels$subtitle), fixed = TRUE))
+set.seed(3); n <- 240
+ratings <- data.frame(self = pmin(5, pmax(1, rnorm(n, 3.4, 0.8))), manager = pmin(5, pmax(1, rnorm(n, 3.2, 0.8))))
+ratings$performance <- 4.1 - 0.28 * (ratings$self - ratings$manager)^2 + 0.18 * (ratings$self + ratings$manager - 6) + rnorm(n, 0, 0.6)
+fit <- congruence(ratings, x = self, y = manager, outcome = performance, n_boot = 1000, seed = 5)
+```
+
+**Would chance give this curve?** `multiverse()` runs every reasonable version of
+an analysis and sorts the estimates. The gray band shows what the same analyses
+give once the data are shuffled, so that no link is left. Here all 64 estimates
+are positive, yet the whole curve lies inside the band. Chance alone could give
+it. The method is from Simonsohn, Simmons, and Nelson (2020).
+
+```{r, echo=FALSE, fig.height=4.7, fig.cap="64 estimates sorted from low to high, all above zero, over a gray band that holds every one of them."}
+band
+```
+
+**Does the shape hold?** `congruence()` asks whether two ratings have to match.
+The fan draws the fitted curve again for many resamples of the data, once along
+the line where both ratings agree and once along the line where they drift
+apart. The closer the thin lines stay together, the firmer the shape.
+
+```{r, echo=FALSE, fig.height=4.7, fig.cap="Two panels of fitted curves. Along a perfect match performance rises slowly. Along a gap it falls on both sides, and the thin lines stay close to the solid one."}
+autoplot(fit, type = "diagnostic_fan")
+```
+
+The data are made up. The help pages of the [multiverse plot](reference/autoplot.linnet_multiverse.html)
+and the [response surface plot](reference/autoplot.linnet_rsa.html) show the code.
+
